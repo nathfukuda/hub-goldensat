@@ -62,9 +62,11 @@ DASHBOARD_ID = "jamef"
 # trocar de estado.
 ESTADO_TODOS = "__todos__"
 
-# Paleta — laranja Jamef + acentos por métrica (KM azul, Horas verde).
-COR_JAMEF = "#EE7203"
-COR_JAMEF_FRACA = "#FBD3AC"
+# Paleta — vermelho Jamef (cor da logo da operação) + acentos por métrica
+# (KM azul, Horas verde, extras roxo/laranja). Antes a primária era um
+# laranja (#EE7203) que não vinha da marca; agora segue a logo (#D02030).
+COR_JAMEF = "#D02030"
+COR_JAMEF_FRACA = "#F4CDD2"
 COR_AZUL = "#1971C2"
 COR_AZUL_FRACA = "#BBD6EF"
 COR_VERDE = "#2F9E44"
@@ -276,7 +278,7 @@ def _fig_missoes_tempo(foco: pd.DataFrame, agrupar: str) -> go.Figure:
         x=x, y=y, mode=modo,
         line=dict(color=COR_JAMEF, width=2.5),
         marker=dict(size=7, color=COR_JAMEF),
-        fill="tozeroy", fillcolor="rgba(238,114,3,0.10)",
+        fill="tozeroy", fillcolor="rgba(208,32,48,0.10)",
         hovertemplate="%{x}<br>%{y} missões<extra></extra>",
     ))
     return _layout(fig, 340)

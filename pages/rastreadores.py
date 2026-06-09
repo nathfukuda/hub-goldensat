@@ -58,10 +58,13 @@ dash.register_page(
 PREFIX = "rastreadores"
 DASHBOARD_ID = "rastreadores"
 
-# Paleta
-COR_PRIMARIA = "#F5C518"
-COR_AZUL = "#1971C2"
-COR_VERMELHO = "#E03131"
+# Paleta — padrão da marca Grupo Mateus (azul + vermelho da logo).
+# Antes a primária era o amarelo GoldenSat (#F5C518); agora a identidade
+# visual desta operação segue as cores da logo do cliente.
+COR_PRIMARIA = "#0067AB"      # azul Grupo Mateus (cor primária / volume)
+COR_AZUL = "#0067AB"          # mesmo azul de marca (séries "frio"/mínima)
+COR_AZUL_CLARO = "#4DABF7"    # azul claro p/ diferenciar séries azuis
+COR_VERMELHO = "#DA251C"      # vermelho Grupo Mateus (destaque / calor)
 COR_LARANJA = "#E8590C"
 COR_VERDE = "#2F9E44"
 COR_CINZA = "#ADB5BD"
@@ -167,7 +170,7 @@ def _kpis(df: pd.DataFrame) -> list[KPI]:
             icone="bi-thermometer-half", cor=COR_AZUL),
         KPI(label="Temperatura mínima",
             valor=_temp(temp.min()),
-            icone="bi-thermometer-snow", cor="#4DABF7"),
+            icone="bi-thermometer-snow", cor=COR_AZUL_CLARO),
         KPI(label="Temperatura máxima",
             valor=_temp(temp.max()),
             icone="bi-thermometer-sun", cor="#F08C00"),
@@ -272,8 +275,8 @@ def _fig_temp_diaria(df: pd.DataFrame) -> go.Figure:
     ))
     fig.add_trace(go.Scatter(
         x=x, y=minima, name="Mínima", mode="lines+markers",
-        line=dict(color=COR_AZUL, width=2, dash="dash"),
-        marker=dict(size=5, color=COR_AZUL),
+        line=dict(color=COR_AZUL_CLARO, width=2, dash="dash"),
+        marker=dict(size=5, color=COR_AZUL_CLARO),
     ))
     fig.add_trace(go.Scatter(
         x=x, y=maxima, name="Máxima", mode="lines+markers",
@@ -383,8 +386,8 @@ def _fig_temp_faixas(df: pd.DataFrame) -> go.Figure:
     t = _num(df["TEMPERATURA"]).dropna()
     faixas = [
         ("< 0 °C", int((t < 0).sum()), COR_AZUL),
-        ("0–10 °C", int(((t >= 0) & (t < 10)).sum()), "#4DABF7"),
-        ("10–20 °C", int(((t >= 10) & (t < 20)).sum()), COR_PRIMARIA),
+        ("0–10 °C", int(((t >= 0) & (t < 10)).sum()), COR_AZUL_CLARO),
+        ("10–20 °C", int(((t >= 10) & (t < 20)).sum()), COR_CINZA),
         ("20–30 °C", int(((t >= 20) & (t < 30)).sum()), COR_LARANJA),
         ("≥ 30 °C", int((t >= 30).sum()), COR_VERMELHO),
     ]
@@ -457,7 +460,7 @@ def _fig_mapa(df: pd.DataFrame) -> go.Figure:
         lat=g["lat"], lon=g["lon"], mode="markers",
         marker=dict(
             size=sizes, color=g["n"], opacity=0.8,
-            colorscale=[[0, "#F7E07A"], [0.5, "#F0A020"], [1, "#E8590C"]],
+            colorscale=[[0, "#A9CCE3"], [0.5, "#3B82B5"], [1, COR_AZUL]],
             cmin=int(g["n"].min()), cmax=nmax,
             colorbar=dict(title="Registros", thickness=12, len=0.85),
         ),
@@ -557,7 +560,7 @@ def _figuras(df: pd.DataFrame):
     ]
 
 
-_COMP_CORES = [COR_AZUL, COR_LARANJA, COR_VERDE, COR_VERMELHO]
+_COMP_CORES = [COR_AZUL, COR_VERMELHO, COR_VERDE, COR_LARANJA]
 
 
 def _comparativo_placas(df: pd.DataFrame) -> go.Figure:
