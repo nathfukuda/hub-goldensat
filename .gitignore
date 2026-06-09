@@ -1,0 +1,23 @@
+# Segredos / ambiente — NUNCA commitar
+.env
+.env.*
+!.env.example
+
+# Sessões server-side do Flask-Session (efêmeras)
+.flask_session/
+
+# Flag local de admin
+.admin
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Ambiente virtual
+venv/
+.venv/
+
+# SO / editor
+.DS_Store
+Thumbs.db

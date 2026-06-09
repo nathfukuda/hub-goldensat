@@ -1,0 +1,2969 @@
+/* ============================================
+   Design Tokens — Hub Goldensat
+   ============================================ */
+
+:root {
+    /* Cores de marca */
+    --color-primary: #F5C518;
+    --color-primary-hover: #D9AC10;
+    --color-primary-contrast: #1A1A1A;
+    --color-secondary: #1A1A1A;
+    --color-secondary-hover: #333333;
+
+    /* Cor de apoio (slate-azulado) — tom neutro e sóbrio pra elementos de
+       chrome (ícones de seção, foco, links informativos). Separa o amarelo
+       de marca, que fica reservado pra CTA/destaque, do "azul de UI". */
+    --color-accent: #2563EB;
+    --color-accent-soft: #EFF4FE;
+
+    /* Superfícies */
+    --color-bg: #F6F7F9;
+    --color-surface: #FFFFFF;
+    --color-border: #E6E9EE;
+
+    /* Texto */
+    --color-text: #212529;
+    --color-text-muted: #6C757D;
+    --color-text-inverse: #FFFFFF;
+
+    /* Status */
+    --color-success: #198754;
+    --color-warning: #FD7E14;
+    --color-danger:  #DC3545;
+    --color-info:    #0DCAF0;
+
+    /* Tipografia */
+    /* Inter no corpo (legibilidade em labels/tabelas densas); Plus Jakarta
+       Sans no display (títulos e números — mais presença de marca). Ambas
+       carregadas via Google Fonts no app.py; se não baixarem, cai na font
+       stack do sistema. */
+    --font-family-base: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-family-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.25rem;
+    --font-size-2xl: 1.5rem;
+    --font-size-3xl: 2rem;
+
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    --line-height-tight: 1.2;
+    --line-height-base:  1.5;
+
+    /* Espaçamentos (escala 4px) */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+
+    /* Bordas e sombras */
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+
+    /* Sombras em duas camadas: uma de "contato" curta e definida + uma
+       difusa e ampla. Lê como profundidade real em vez do borrão único
+       chapado de antes. */
+    --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+    --shadow-md: 0 2px 4px rgba(16, 24, 40, 0.05), 0 6px 16px rgba(16, 24, 40, 0.08);
+    --shadow-lg: 0 4px 8px rgba(16, 24, 40, 0.06), 0 16px 36px rgba(16, 24, 40, 0.12);
+
+    /* Anel hairline pra cards "sem borda dura": substitui o border 1px
+       sólido por uma linha quase imperceptível que só define o limite. */
+    --ring-hairline: 0 0 0 1px rgba(16, 24, 40, 0.05);
+}
+
+/* ============================================
+   Base
+   ============================================ */
+
+body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-base);
+    /* Suaviza o desenho das fontes web (Inter/Jakarta) — sem isto ficam
+       "encorpadas" demais no macOS/Windows. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* ============================================
+   Navbar
+   ============================================ */
+
+.navbar-logo {
+    object-fit: contain;
+    cursor: pointer;
+    transition: transform 0.15s ease-in-out, opacity 0.15s ease-in-out;
+}
+
+.navbar-logo:hover {
+    transform: scale(1.05);
+    opacity: 0.85;
+}
+
+/* ============================================
+   Admin Nav (visível só pra admin, abaixo do título)
+   ============================================ */
+
+.admin-nav {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-3);
+    margin-bottom: var(--space-5);
+}
+
+/* === Brand block === */
+.admin-nav-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.admin-nav-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background: var(--color-primary);
+    color: #1A1A1A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+.admin-nav-label-textos {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.admin-nav-eyebrow {
+    font-size: 0.62rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.admin-nav-titulo-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.admin-nav-titulo {
+    font-size: 0.95rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+}
+
+.admin-nav-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+}
+
+.admin-nav-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #22C55E;
+}
+
+/* === Divisor vertical === */
+.admin-nav-divisor {
+    width: 1px;
+    height: 28px;
+    background: var(--color-border);
+}
+
+/* === Nav links === */
+.admin-nav-links {
+    gap: var(--space-1);
+    flex-wrap: nowrap;
+}
+
+.admin-nav .nav-link.admin-nav-link {
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+.admin-nav-link-inner {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radius-sm);
+    transition: background 0.15s ease, color 0.15s ease;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+.admin-nav-link-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    color: inherit;
+    opacity: 0.85;
+}
+
+.admin-nav-link-label {
+    color: inherit;
+}
+
+.admin-nav .nav-link.admin-nav-link:hover .admin-nav-link-inner {
+    color: var(--color-text);
+    background: var(--color-bg);
+}
+
+/* Estado ativo */
+.admin-nav .nav-link.admin-nav-link.active .admin-nav-link-inner {
+    background: var(--color-primary);
+    color: #1A1A1A;
+    font-weight: var(--font-weight-semibold);
+}
+
+.admin-nav .nav-link.admin-nav-link.active .admin-nav-link-icone {
+    color: #1A1A1A;
+    opacity: 1;
+}
+
+/* === CTA === */
+.admin-nav-cta {
+    background-color: var(--color-primary) !important;
+    border-color: var(--color-primary) !important;
+    color: #1A1A1A !important;
+    font-weight: var(--font-weight-semibold);
+    padding: 0.45rem 1rem !important;
+    border-radius: var(--radius-sm) !important;
+    transition: filter 0.15s ease;
+}
+
+.admin-nav-cta:hover {
+    filter: brightness(1.06);
+}
+
+.admin-secao-titulo {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+    margin-bottom: var(--space-3);
+    padding-left: var(--space-3);
+    display: flex;
+    align-items: center;
+    /* Acento amarelo à esquerda — marca estrutura sem atravessar a tela
+       com border-bottom. Mesmo motivo da side-stripe nos cards de operação. */
+    border-left: 3px solid var(--color-primary);
+}
+
+/* Eyebrow do admin (breadcrumb "Admin · Fontes de dados" no topo da
+   página). Usa o slot .page-eyebrow do PageLayout. */
+.admin-eyebrow-link {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: var(--font-weight-medium);
+}
+
+.admin-eyebrow-link:hover {
+    text-decoration: underline;
+}
+
+.admin-eyebrow-sep {
+    color: var(--color-text-muted);
+    margin: 0 0.25rem;
+    opacity: 0.6;
+}
+
+/* dbc.Tabs default usa azul Bootstrap como indicador do tab ativo —
+   destoa da paleta Goldensat. Sobrescreve pra amarelo nas tabs do
+   admin (id="admin-dados-tabs") e das operações (.dashboard-tabs). */
+.admin-dados-tabs .nav-link,
+.dashboard-tabs .nav-link {
+    color: var(--color-text-muted);
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.admin-dados-tabs .nav-link:hover,
+.dashboard-tabs .nav-link:hover {
+    color: var(--color-text);
+    border-bottom-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+
+.admin-dados-tabs .nav-link.active,
+.dashboard-tabs .nav-link.active {
+    color: var(--color-text) !important;
+    background-color: transparent !important;
+    border-bottom-color: var(--color-primary) !important;
+    font-weight: var(--font-weight-semibold);
+}
+
+.admin-dataset-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.admin-dataset-cols {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    margin-top: var(--space-1);
+}
+
+.admin-dataset-cols code {
+    background-color: var(--color-bg);
+    padding: 0.1em 0.3em;
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+}
+
+.admin-upload {
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-6);
+    text-align: center;
+    cursor: pointer;
+    background-color: var(--color-surface);
+    color: var(--color-text-muted);
+    transition: all 0.15s ease-in-out;
+}
+
+.admin-upload:hover {
+    border-color: var(--color-primary);
+    color: var(--color-text);
+    background-color: var(--color-bg);
+}
+
+.admin-upload-icon {
+    font-size: 2.5rem;
+    color: var(--color-primary);
+}
+
+/* Cards de saúde da ingestão (aba API em /admin/dados). Estilo idêntico
+   aos cards de operação na Home: superfície neutra + borda + sombra
+   leve no hover. Sem cor temática — o sinal vai na bolinha. */
+.ingestao-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.15s ease;
+}
+
+.ingestao-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.ingestao-card-nome {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+    font-size: var(--font-size-base);
+}
+
+.ingestao-card-linha {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    margin-top: 0.15rem;
+}
+
+.ingestao-card-erro {
+    color: #DC2626;
+    font-size: var(--font-size-sm);
+    margin-top: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    background-color: color-mix(in srgb, #DC2626 8%, var(--color-surface));
+    border-radius: var(--radius-sm);
+    word-break: break-word;
+}
+
+.ingestao-proxima {
+    color: var(--color-primary);
+}
+
+/* Rodapé do card com o botão "Rodar agora" — pequeno separador, botão
+   alinhado à direita, link-style coerente com os outros do app. */
+.ingestao-card-rodape {
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px dashed var(--color-border);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.ingestao-card-rodar {
+    color: var(--color-text-muted) !important;
+    font-weight: var(--font-weight-medium);
+    text-decoration: none !important;
+}
+
+.ingestao-card-rodar:hover {
+    color: var(--color-primary) !important;
+}
+
+.ingestao-card-rodar:disabled {
+    color: var(--color-text-muted) !important;
+    opacity: 0.6;
+}
+
+/* Botão "Histórico" — mesma linha do "Rodar agora", mas à esquerda
+   (rodapé usa flex; ordem natural = histórico primeiro, rodar segundo). */
+.ingestao-card-historico {
+    color: var(--color-text-muted) !important;
+    font-weight: var(--font-weight-medium);
+    text-decoration: none !important;
+    margin-right: auto;  /* empurra Rodar agora pra direita */
+}
+
+.ingestao-card-historico:hover {
+    color: var(--color-primary) !important;
+}
+
+/* Wrapper interno do Collapse — padding pra o conteúdo respirar sem
+   afetar o card quando fechado. */
+.ingestao-hist-wrapper {
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border);
+}
+
+.ingestao-hist-tabela {
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.ingestao-hist-linha {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0;
+    font-size: var(--font-size-sm);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
+}
+
+.ingestao-hist-linha:last-child {
+    border-bottom: none;
+}
+
+.ingestao-hist-quando {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+}
+
+.ingestao-hist-detalhe {
+    color: var(--color-text);
+    text-align: right;
+}
+
+/* ============================================
+   Página de diagnóstico (/admin/diagnostico)
+   ============================================ */
+
+.diag-resumo {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 6px solid #16A34A;  /* sobrescrito por estilo inline */
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    margin-bottom: var(--space-5);
+    box-shadow: var(--shadow-sm);
+}
+
+.diag-resumo-icone {
+    font-size: 2.4rem;
+    color: var(--color-primary);
+}
+
+.diag-resumo-titulo {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+}
+
+.diag-resumo-sub {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-base);
+    margin-top: 0.15rem;
+}
+
+.diag-resumo-rotulo {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.diag-resumo-hora {
+    color: var(--color-primary);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-lg);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* Linha por operação / API — surface neutra + borda hover. Mesmo
+   padrão que usei nos cards de ingestão, mas em formato lista (full
+   width) pra densidade. */
+.diag-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.diag-linha {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.15s ease;
+}
+
+.diag-linha:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.diag-linha-nome {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+    font-size: var(--font-size-base);
+}
+
+.diag-linha-id {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.diag-linha-sub {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    margin-top: 0.25rem;
+    padding-left: 1.5rem;  /* alinha com o texto após a bolinha */
+}
+
+.diag-linha-historico {
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    margin-top: 0.15rem;
+    padding-left: 1.5rem;
+    font-style: italic;
+}
+
+.diag-linha-erro {
+    color: #DC2626;
+    font-size: var(--font-size-sm);
+    margin-top: 0.5rem;
+    margin-left: 1.5rem;
+    padding: 0.4rem 0.6rem;
+    background-color: color-mix(in srgb, #DC2626 8%, var(--color-surface));
+    border-radius: var(--radius-sm);
+    word-break: break-word;
+}
+
+.diag-linha-ir {
+    text-decoration: none !important;
+    color: var(--color-text-muted) !important;
+    font-weight: var(--font-weight-medium);
+}
+
+.diag-linha-ir:hover {
+    color: var(--color-primary) !important;
+}
+
+/* Cache — card horizontal compacto */
+.diag-cache-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    gap: var(--space-3);
+}
+
+.diag-cache-bloco {
+    text-align: center;
+    min-width: 100px;
+}
+
+.diag-cache-rotulo {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.diag-cache-num {
+    font-size: 1.75rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+    line-height: 1;
+}
+
+.diag-cache-detalhe {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    flex-grow: 1;
+    border-left: 1px solid var(--color-border);
+    padding-left: var(--space-3);
+}
+
+.sistema-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.sistema-url {
+    word-break: break-all;
+    background-color: var(--color-bg);
+    padding: 0.15em 0.4em;
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+}
+
+.grafico-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.grafico-titulo {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+    margin-bottom: var(--space-1);
+}
+
+.grafico-legenda {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    line-height: var(--line-height-base);
+    margin-bottom: var(--space-3);
+}
+
+/* ============================================
+   Tabela da aba Dados — wrapper e contador
+   ============================================ */
+.op-tabela-wrapper {
+    width: 100%;
+}
+
+.op-tabela-contador {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-bottom: var(--space-2);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.op-tabela-contador-num {
+    color: var(--color-primary);
+    font-weight: 700;
+    font-size: 1.05em;
+}
+
+.op-tabela-contador-rotulo {
+    /* Herda muted do wrapper */
+}
+
+/* ============================================
+   Modo Visualização (TV / Apresentação 1920x1080)
+   ============================================ */
+
+.dashboard-tv-mode {
+    width: 100%;
+    max-width: 1920px;
+    margin: 0 auto;
+    padding: var(--space-3) var(--space-4);
+}
+
+.dashboard-tv-mode .dashboard-tv-row {
+    margin-bottom: var(--space-2);
+}
+
+.dashboard-tv-mode .dashboard-tv-row:last-child {
+    margin-bottom: 0;
+}
+
+.dashboard-tv-kpis {
+    margin-bottom: var(--space-4);
+}
+
+/* === Edição de operações === */
+.op-edit-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: box-shadow 0.15s ease;
+}
+
+.op-edit-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.op-edit-logo {
+    height: 56px;
+    width: 56px;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    padding: 4px;
+}
+
+.op-edit-logo-placeholder {
+    height: 56px;
+    width: 56px;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+/* === Upload de logo na "Nova Operação" === */
+.nova-op-logo-dropzone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    color: var(--color-text-muted);
+    background-color: var(--color-bg);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.nova-op-logo-dropzone:hover {
+    border-color: var(--color-primary);
+    background-color: color-mix(in srgb, var(--color-primary) 4%, var(--color-bg));
+}
+
+.nova-op-logo-preview {
+    margin-top: var(--space-2);
+    min-height: 0;
+}
+
+.nova-op-logo-preview-img {
+    max-height: 72px;
+    max-width: 200px;
+    object-fit: contain;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    background-color: var(--color-surface);
+}
+
+/* Botão "Tela cheia" acima do KPI Duração média (aba Visualização).
+   Todos os wrappers (vazios e o do botão) têm a mesma altura mínima
+   pra os 4 KPI cards continuarem alinhados na base. */
+.dashboard-fullscreen-btn-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    min-height: 1.75rem;
+    margin-bottom: var(--space-1);
+}
+
+.dashboard-fullscreen-btn {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    padding: 0.15rem 0.5rem;
+    font-size: var(--font-size-sm);
+}
+
+.dashboard-fullscreen-btn:hover {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+/* KPIs maiores no modo TV pra leitura à distância */
+.dashboard-tv-mode .kpi-card .kpi-label {
+    font-size: var(--font-size-base);
+    letter-spacing: 1px;
+}
+
+.dashboard-tv-mode .kpi-card .kpi-valor {
+    font-size: var(--font-size-3xl);
+    line-height: 1.1;
+}
+
+.dashboard-tv-mode .kpi-card .kpi-icone {
+    font-size: var(--font-size-2xl);
+}
+
+/* Barra de logos do modo TV: Goldensat à esquerda, cliente à direita.
+   Renderizada acima dos filtros, mas só visível quando tv-mode-active. */
+.dashboard-tv-logos-bar {
+    display: none;
+    /* contexto de posicionamento pro nome da operação (overlay absoluto) */
+    position: relative;
+}
+
+body.tv-mode-active .dashboard-tv-logos-bar {
+    display: block;
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: var(--space-3);
+}
+
+.dashboard-tv-logo {
+    height: 48px;
+    width: auto;
+    object-fit: contain;
+}
+
+/* Bloco do nome da operação no centro da barra de logos (modo TV):
+   eyebrow + nome + traço de acento. --op-cor vem inline (cor da operação;
+   fallback no amarelo da marca). */
+.dashboard-tv-op-bloco {
+    /* Overlay que cobre a barra TODA (inset:0) e centraliza o conteúdo via
+       flex nos dois eixos — centro exato, independente do padding da barra
+       ou do peso dos lados (que com left:50%+translate dava leve desvio).
+       pointer-events:none pra não bloquear os botões por baixo. */
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    line-height: 1.05;
+    pointer-events: none;
+}
+
+.dashboard-tv-op-eyebrow {
+    font-size: 0.62rem;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+/* Nome em fonte display, com leve gradiente do texto pra cor da operação —
+   dá relevo sem gritar. background-clip pinta o texto com o gradiente. */
+.dashboard-tv-op-nome {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-bottom: 6px;
+    position: relative;
+    background-image: linear-gradient(
+        90deg,
+        var(--color-text) 0%,
+        color-mix(in srgb, var(--op-cor, var(--color-primary)) 70%, var(--color-text)) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+/* Traço de acento centralizado abaixo do nome, na cor da operação. */
+.dashboard-tv-op-nome::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--op-cor, var(--color-primary));
+}
+
+/* Em tela cheia (wall) o bloco ganha presença. */
+body.tv-mode-active .dashboard-tv-op-nome {
+    font-size: var(--font-size-2xl);
+}
+
+body.tv-mode-active .dashboard-tv-op-eyebrow {
+    font-size: 0.66rem;
+}
+
+/* Cards de gráfico no modo TV */
+.dashboard-tv-grafico-card {
+    border: 1px solid var(--color-border);
+}
+
+.dashboard-tv-grafico-titulo {
+    font-size: var(--font-size-lg);
+    margin-bottom: var(--space-2);
+}
+
+/* Em telas grandes (1920+), garante altura confortável dos cards */
+@media (min-width: 1600px) {
+    .dashboard-tv-mode .kpi-card .kpi-valor {
+        font-size: 2.75rem;
+    }
+}
+
+/* ============================================
+   Modo TV ativo — esconde tudo acima dos KPIs
+   ============================================ */
+
+/* Aplicada no <body> via clientside_callback quando a aba Visualização
+   está ativa. Some com navbar, page header, admin nav, footer, botão
+   "Catálogo" e o título da aba de filtros — sobra só KPIs + gráficos. */
+
+body.tv-mode-active .navbar,
+body.tv-mode-active .admin-nav,
+body.tv-mode-active .footer-texto,
+body.tv-mode-active .page-header,
+body.tv-mode-active .dashboard-voltar,
+body.tv-mode-active .grupo-nav,
+body.tv-mode-active .dashboard-tabs {
+    display: none !important;
+}
+
+body.tv-mode-active {
+    overflow: hidden !important;
+    height: 100vh;
+}
+
+body.tv-mode-active .container-fluid,
+body.tv-mode-active .container {
+    padding: var(--space-1) 0 !important;
+    overflow: hidden;
+}
+
+body.tv-mode-active .pt-4 {
+    padding-top: 0 !important;
+}
+
+/* Logos bar compacta */
+body.tv-mode-active .dashboard-tv-logos-bar {
+    padding: 2px var(--space-3) !important;
+    margin-bottom: 2px !important;
+    border-bottom: none !important;
+}
+
+body.tv-mode-active .dashboard-tv-logo {
+    height: 30px;
+}
+
+body.tv-mode-active .dashboard-tv-logos-bar .dashboard-fullscreen-btn {
+    color: var(--color-text-muted);
+    padding: 0.2rem 0.5rem;
+    font-size: 1.1rem;
+}
+
+/* Botão "Voltar" ao lado do fullscreen, só aparece em TV mode (a barra de
+   logos inteira já é hidden fora do TV mode). */
+.dashboard-tv-voltar-btn {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    padding: 0.2rem 0.6rem;
+    font-size: var(--font-size-sm);
+}
+
+.dashboard-tv-voltar-btn:hover {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+/* Relógio "atualizado HH:MM" da barra de logos */
+.dashboard-tv-relogio-wrapper {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    padding: 0 var(--space-3);
+    border-left: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
+    margin: 0 var(--space-1);
+}
+
+.dashboard-tv-relogio-label {
+    margin-right: 2px;
+}
+
+#dashboard-tv-relogio {
+    color: var(--color-text);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* Filtros compactos */
+body.tv-mode-active .dashboard-filtros-global .dashboard-secao-titulo,
+body.tv-mode-active .dashboard-filtros-global .periodo-resumo {
+    display: none;
+}
+
+body.tv-mode-active .dashboard-filtros-global .dashboard-secao {
+    margin-bottom: 2px !important;
+}
+
+body.tv-mode-active .dashboard-filtros-global .dashboard-secao-conteudo {
+    padding: 2px var(--space-3);
+}
+
+body.tv-mode-active .dashboard-filtros-global label {
+    margin-bottom: 2px !important;
+    font-size: 0.75rem;
+}
+
+/* KPIs com espaçamento confortável até os gráficos abaixo */
+body.tv-mode-active .dashboard-tv-kpis {
+    margin-bottom: var(--space-2) !important;
+}
+
+body.tv-mode-active .kpi-card .card-body {
+    padding: 4px var(--space-2);
+}
+
+body.tv-mode-active .dashboard-tv-mode .kpi-card .kpi-valor {
+    font-size: var(--font-size-lg);
+    margin-top: 0;
+    line-height: 1.1;
+}
+
+body.tv-mode-active .dashboard-tv-mode .kpi-card .kpi-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3px;
+    line-height: 1.1;
+}
+
+body.tv-mode-active .dashboard-tv-mode .kpi-card .kpi-icone {
+    font-size: var(--font-size-base);
+}
+
+/* Cards de gráfico: padding/título mínimos */
+body.tv-mode-active .dashboard-tv-mode .dashboard-tv-row {
+    margin-bottom: 4px;
+}
+
+body.tv-mode-active .dashboard-tv-grafico-card .card-body {
+    padding: 4px var(--space-2);
+}
+
+body.tv-mode-active .dashboard-tv-grafico-titulo {
+    font-size: 0.8rem;
+    margin-bottom: 2px;
+    line-height: 1.1;
+}
+
+/* Altura calculada por viewport pros gráficos. Reserva 340px pra logos +
+   filtros + KPIs + cromos dos cards (com folga). */
+body.tv-mode-active .dashboard-tv-grafico-card .dash-graph {
+    /* 380px deixa ~40px extra no final da página vs viewport — sem isso o
+       gráfico da última linha encostava no rodapé e o eixo X (rótulos)
+       saía da área visível. */
+    height: calc((100vh - 380px) / 2) !important;
+    min-height: 160px !important;
+    width: 100% !important;
+}
+
+/* Largura do plot do Plotly */
+.dashboard-tv-grafico-card .js-plotly-plot,
+.dashboard-tv-grafico-card .plot-container {
+    width: 100% !important;
+}
+
+/* Tela em grade do modo TV (.tv-page-grade): altura de cada gráfico =
+   (viewport - cromo global) / nº de linhas (--tv-grade-rows) MENOS o cromo
+   do próprio card (título + padding). A reserva de 320px é derivada do
+   layout original que cabia (380px p/ 2 linhas → ~272px de cromo global +
+   ~54px por card) com ~50px de folga, pra NÃO cortar a última linha. */
+body.tv-mode-active .tv-page-grade .dashboard-tv-grafico-card .dash-graph {
+    height: calc((100vh - 320px) / var(--tv-grade-rows, 2) - 54px) !important;
+    min-height: 130px !important;
+}
+
+/* Tela dupla (.tv-page-dupla): comparativo (maior, em cima) + mapa (menor,
+   embaixo), ambos em largura cheia. Reserva de 430px = cromo global (~272)
+   + 2 cards (~108) + ~50 de folga, pra os dois caberem sem corte. */
+body.tv-mode-active .tv-page-dupla .tv-row-comp .dashboard-tv-grafico-card .dash-graph {
+    height: calc((100vh - 430px) * 0.58) !important;
+    min-height: 240px !important;
+}
+
+body.tv-mode-active .tv-page-dupla .tv-row-baixo .dashboard-tv-grafico-card .dash-graph {
+    height: calc((100vh - 430px) * 0.42) !important;
+    min-height: 180px !important;
+}
+
+/* ============================================
+   Modo TV — paginação de telas (assets/tv_paginacao.js)
+   ============================================ */
+
+/* Só a tela ativa aparece; as demais ficam fora do fluxo (não afetam a
+   altura calculada por viewport dos gráficos). */
+.tv-page { display: none; }
+.tv-page.tv-page-active { display: block; }
+
+/* Barra de navegação: setas, bolinhas (uma por tela) e play/pause.
+   Escondida por padrão (tela limpa, vibe painel de parede) e revelada ao
+   passar o mouse sobre a área do modo TV — ou sobre a própria barra, ou
+   ainda via foco por teclado (acessibilidade). */
+.dashboard-tv-nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.dashboard-tv-mode:hover .dashboard-tv-nav,
+.dashboard-tv-nav:hover,
+.dashboard-tv-nav:focus-within {
+    opacity: 1;
+    visibility: visible;
+}
+
+.tv-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.tv-nav-btn:hover {
+    color: var(--color-text);
+    background: var(--color-bg);
+    transform: scale(1.06);
+}
+
+.tv-nav-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.tv-nav-dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--color-border);
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.tv-nav-dot:hover { transform: scale(1.25); }
+
+.tv-nav-dot-active {
+    background: var(--color-primary);
+    transform: scale(1.25);
+}
+
+/* Barra fina de progresso da rotação no rodapé do pill de navegação. O JS
+   anima a largura do .tv-rotate-fill de 0→100% no intervalo de cada tela. */
+.tv-rotate-bar {
+    position: absolute;
+    left: var(--space-4);
+    right: var(--space-4);
+    bottom: 3px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-border);
+    overflow: hidden;
+}
+
+.tv-rotate-fill {
+    height: 100%;
+    width: 0;
+    background: var(--color-primary);
+    border-radius: 2px;
+}
+
+/* No modo TV cheio (wall panel) a barra flutua no rodapé, centralizada e
+   discreta, pra não roubar altura dos gráficos. */
+body.tv-mode-active .dashboard-tv-nav {
+    position: fixed;
+    left: 50%;
+    bottom: var(--space-3);
+    transform: translateX(-50%);
+    z-index: 1000;
+    margin-top: 0;
+    gap: var(--space-2);
+    /* padding-bottom maior abre espaço pra barra de progresso no rodapé */
+    padding: var(--space-1) var(--space-3) var(--space-3);
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(6px);
+}
+
+body.tv-mode-active .tv-nav-btn {
+    width: 1.9rem;
+    height: 1.9rem;
+    font-size: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-tv-nav,
+    .tv-nav-btn,
+    .tv-nav-dot,
+    .tv-rotate-fill {
+        transition: none !important;
+    }
+}
+
+/* ============================================
+   Dashboard Tabs
+   ============================================ */
+
+.dashboard-tabs .nav-link {
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-medium);
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-bottom: 2px solid transparent;
+}
+
+.dashboard-tabs .nav-link:hover {
+    color: var(--color-text);
+    border-bottom-color: var(--color-border);
+}
+
+.dashboard-tabs .nav-link.active,
+.dashboard-tabs .nav-link.dashboard-tab-active {
+    color: var(--color-text) !important;
+    background-color: transparent !important;
+    border-bottom: 2px solid var(--color-primary) !important;
+}
+
+
+.navbar-titulo {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+}
+
+.navbar-subtitulo {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    line-height: var(--line-height-tight);
+}
+
+/* ============================================
+   Footer
+   ============================================ */
+
+.footer-texto {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+/* ============================================
+   Page Layout
+   ============================================ */
+
+.page-header {
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--space-3);
+}
+
+.page-eyebrow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-2);
+}
+
+.page-eyebrow-saude {
+    font-weight: var(--font-weight-medium);
+}
+
+/* Filtros sticky: durante scroll longo de uma página de operação, o
+   filtro de período fica grudado logo abaixo da navbar (sticky="top"
+   também). top:76px = altura aproximada da navbar (logo 56px + padding
+   Bootstrap). z-index acima da maioria do conteúdo mas abaixo de modais.
+   Versão compacta: title escondido + paddings reduzidos pra cobrir menos
+   gráfico enquanto sticky. */
+.dashboard-operacao-page .dashboard-filtros-global {
+    position: sticky;
+    top: 76px;
+    z-index: 100;
+    background-color: var(--color-surface);
+    margin-left: calc(-1 * var(--space-3));
+    margin-right: calc(-1 * var(--space-3));
+    padding: var(--space-1) var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* "Filtros" como título é redundante — os labels dos dropdowns já dizem
+   "Período / Datas / Dias da semana". Esconder libera ~30px verticais. */
+.dashboard-operacao-page .dashboard-filtros-global .dashboard-secao-titulo {
+    display: none;
+}
+
+/* mb-4 do .dashboard-secao some no sticky pra não deixar gap morto entre
+   os filtros e o conteúdo abaixo. */
+.dashboard-operacao-page .dashboard-filtros-global .dashboard-secao {
+    margin-bottom: 0;
+}
+
+/* Resumo do período ("01/03/2026 a 29/05/2026"): menor e mais perto da
+   linha de filtros. Antes mt-3 (1rem) gerava buraco. */
+.dashboard-operacao-page .dashboard-filtros-global .periodo-resumo {
+    margin-top: 0.4rem !important;
+    font-size: 0.78rem;
+}
+
+/* Em TV mode os filtros são repintados em layout próprio (ver bloco abaixo) —
+   o sticky atrapalha o fullscreen, então desativamos. */
+body.tv-mode-active .dashboard-operacao-page .dashboard-filtros-global {
+    position: static;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: none;
+}
+
+/* No TV mode o título do filtro precisa voltar (lá usa layout próprio). */
+body.tv-mode-active .dashboard-operacao-page .dashboard-filtros-global .dashboard-secao-titulo {
+    display: flex;
+}
+
+.page-titulo {
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    margin-bottom: var(--space-1);
+}
+
+/* Altura fixa, largura proporcional (mesmo padrão de .dashboard-card-logo e
+   .dashboard-tv-logo). Logo quadrada (JSL 240x240) continua 64x64; logo larga
+   (Infinity 288x135) aparece com a mesma altura visual, sem ficar minúscula. */
+.page-logo {
+    height: 64px;
+    width: auto;
+    max-width: 180px;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+}
+
+
+.page-subtitulo {
+    font-size: var(--font-size-base);
+    color: var(--color-text-muted);
+}
+
+/* ============================================
+   KPI Card
+   ============================================ */
+
+.kpi-card {
+    /* Mesma linguagem do dashboard-card: ring hairline + sombra em camadas
+       no lugar da borda 1px chapada. */
+    border: none;
+    border-radius: var(--radius-md);
+    box-shadow: var(--ring-hairline), var(--shadow-sm);
+    background-color: var(--color-surface);
+    transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.kpi-card:hover {
+    box-shadow: var(--ring-hairline), var(--shadow-md);
+    /* leve elevação no hover — dá vida aos cards neutros sem precisar de cor */
+    transform: translateY(-3px);
+}
+
+.kpi-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.kpi-icone {
+    font-size: var(--font-size-xl);
+    color: white;
+    line-height: 1;
+}
+
+/* Círculo colorido por trás do ícone — cor vem inline (kpi.cor); fallback
+   é o amarelo Goldensat. */
+.kpi-icone-circulo {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* No TV mode o círculo é menor pra não roubar espaço dos números */
+body.tv-mode-active .dashboard-tv-mode .kpi-icone-circulo {
+    width: 32px;
+    height: 32px;
+}
+
+/* A variante .kpi-card-colorido (barra superior + gradient + valor colorido)
+   foi removida: os KPIs da Home agora são neutros por design — número escuro
+   legível, só o ícone na cor da marca. Os 3 tons de dourado quase iguais
+   pareciam erro; unificar ficou mais limpo. O sinal semântico vive no marker
+   dot do KPI de saúde (.kpi-marker). */
+
+.kpi-valor {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    line-height: var(--line-height-tight);
+    margin-top: var(--space-2);
+    /* Dígitos de largura fixa: o número não "pula" quando o valor muda
+       (1 vs 8) — leitura estável, cara de dashboard. */
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+}
+
+/* Bolinha de sinal antes do valor (ver KPI.marker_cor). Tamanho menor
+   que o texto pra ficar como "indicador" e não como conteúdo. */
+.kpi-marker {
+    font-size: 0.65em;
+    vertical-align: middle;
+    display: inline-block;
+    line-height: 1;
+}
+
+/* Pulse sutil pra bolinhas de saúde em estado de alarme (erro/atrasado).
+   Aplica nos 3 lugares onde a bolinha aparece: card da Home, KPI Saúde
+   das Fontes e eyebrow da operação. transform-origin: center mantém o
+   "pivô" no centro da bolinha (sem deslocamento). prefers-reduced-motion
+   desliga pra usuários com a config de acessibilidade ligada. */
+@keyframes saude-pulse-anim {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.35);
+        opacity: 0.75;
+    }
+}
+
+.saude-pulse {
+    animation: saude-pulse-anim 1.6s ease-in-out infinite;
+    transform-origin: center;
+    display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .saude-pulse {
+        animation: none;
+    }
+}
+
+.kpi-variacao {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    margin-top: var(--space-2);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+}
+
+.kpi-variacao-positiva {
+    color: var(--color-success);
+}
+
+.kpi-variacao-negativa {
+    color: var(--color-danger);
+}
+
+/* ============================================
+   Section title
+   ============================================ */
+
+.section-titulo {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+    margin-bottom: var(--space-4);
+}
+
+/* Header de seção da Home: ícone + título + badge + link "ver todas".
+   margin-top generoso (space-6) separa bem "Visão Geral" e "Operações
+   Monitoradas" — com só duas seções, o respiro evita a página parecer
+   uma lista monótona. */
+.section-header {
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--space-3);
+    margin-top: var(--space-6);
+}
+
+.section-titulo-wrapper {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* Ícone de seção na cor de apoio (não no amarelo de marca): o amarelo
+   passa a sinalizar só ação/destaque (CTAs, KPIs), enquanto o azul-slate
+   marca a navegação/estrutura. Dá hierarquia de cor à interface. */
+.section-titulo-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-md);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-size: var(--font-size-lg);
+}
+
+.section-titulo-texto {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+    letter-spacing: -0.01em;
+}
+
+.section-titulo-badge {
+    background-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-surface));
+    color: var(--color-text);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-xs);
+    padding: 0.35em 0.7em;
+}
+
+.section-titulo-link {
+    text-decoration: none;
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-medium);
+}
+
+.section-titulo-link:hover {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+/* ============================================
+   Home — Welcome Banner
+   ============================================ */
+
+.home-banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg, 12px);
+    /* padding vertical menor (space-4) — banner mais baixo/horizontal,
+       deixa o conteúdo útil (KPIs, cards) subir na dobra */
+    padding: var(--space-4) var(--space-5);
+    margin-bottom: var(--space-5);
+    background: linear-gradient(
+        135deg,
+        #1A1A1A 0%,
+        #2A2A2A 60%,
+        color-mix(in srgb, var(--color-primary) 30%, #1A1A1A) 100%
+    );
+    color: white;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Decoração: círculo grande translúcido no canto */
+.home-banner::before {
+    content: "";
+    position: absolute;
+    right: -80px;
+    top: -80px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--color-primary) 30%, transparent) 0%,
+        transparent 70%
+    );
+    pointer-events: none;
+}
+
+/* Segundo elemento decorativo: blob menor e mais sutil no canto inferior
+   esquerdo. Junto com o ::before cria uma diagonal de luz que dá
+   profundidade ao gradiente chapado. */
+.home-banner::after {
+    content: "";
+    position: absolute;
+    left: -60px;
+    bottom: -90px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.05) 0%,
+        transparent 70%
+    );
+    pointer-events: none;
+}
+
+.home-banner-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-primary);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: var(--space-2);
+    position: relative;
+    z-index: 1;
+}
+
+.home-banner-titulo {
+    font-family: var(--font-family-display);
+    font-size: 2.25rem;
+    font-weight: var(--font-weight-bold);
+    color: white;
+    margin: 0 0 var(--space-2) 0;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    position: relative;
+    z-index: 1;
+}
+
+.home-banner-subtitulo {
+    font-size: var(--font-size-base);
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 640px;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+}
+
+/* Wrapper interno do banner — mantém o conteúdo acima dos pseudo-elementos
+   decorativos (::before) e dá o contexto de empilhamento. */
+.home-banner-inner {
+    position: relative;
+    z-index: 1;
+}
+
+/* Faixa de stats à direita do banner: blocos número-grande / rótulo-pequeno */
+.home-banner-stats {
+    display: flex;
+    gap: var(--space-5);
+    flex-wrap: wrap;
+}
+
+/* Divisor sutil entre o título e os números, só em telas largas (md+).
+   Em telas estreitas as colunas empilham e o divisor não faz sentido. */
+@media (min-width: 768px) {
+    .home-banner-stats-col {
+        border-left: 1px solid rgba(255, 255, 255, 0.15);
+    }
+}
+
+.home-banner-stat {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.home-banner-stat-num {
+    font-family: var(--font-family-display);
+    color: var(--color-primary);
+    font-weight: var(--font-weight-bold);
+    font-size: 1.6rem;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+}
+
+.home-banner-stat-rot {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 3px;
+}
+
+/* Skeleton shimmer pros fatos do banner enquanto o callback inicial
+   _carregar_fatos roda. Linha animada de gradient ao longo de barras
+   cinza-translúcidas — vibe "tá carregando", muito melhor que vazio. */
+@keyframes home-skeleton-shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+.home-banner-skeleton {
+    display: inline-block;
+    height: 1em;
+    vertical-align: middle;
+    border-radius: 4px;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.08) 0%,
+        rgba(255, 255, 255, 0.18) 50%,
+        rgba(255, 255, 255, 0.08) 100%
+    );
+    background-size: 200% 100%;
+    animation: home-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.home-banner-skeleton-num { width: 3em; height: 1.5rem; }
+.home-banner-skeleton-rot { width: 6em; height: 0.7rem; margin-top: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .home-banner-skeleton {
+        animation: none;
+    }
+}
+
+/* Wrapper das dcc.Loading na Home — garante o spinner se posicionar bem
+   no centro do bloco, sem deslocar o layout durante o load. */
+.home-loading {
+    position: relative;
+    min-height: 120px;
+}
+
+.home-banner-actions {
+    display: flex;
+    justify-content: flex-end;
+    position: relative;
+    z-index: 1;
+}
+
+.home-banner-cta {
+    background-color: var(--color-primary) !important;
+    border-color: var(--color-primary) !important;
+    color: #1A1A1A !important;
+    font-weight: var(--font-weight-semibold);
+    padding: 0.7rem 1.5rem;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+
+.home-banner-cta:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+}
+
+/* ============================================
+   Dashboard Card (reutilizável em home e catálogo)
+   ============================================ */
+
+.dashboard-card {
+    /* Sem borda dura: o limite vem do ring hairline + sombra em camadas
+       (look "flutuante" e limpo). O rail lateral neutro padroniza o card
+       com as variantes coloridas (.dashboard-card-colorido) — todo card
+       tem a mesma estrutura, a cor é só um tint. */
+    border: none;
+    border-left: 4px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--ring-hairline), var(--shadow-sm);
+    background-color: var(--color-surface);
+    transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+
+.dashboard-card:hover {
+    box-shadow: var(--ring-hairline), var(--shadow-md);
+    transform: translateY(-3px);
+}
+
+.dashboard-card-titulo {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+    letter-spacing: -0.01em;
+}
+
+.dashboard-card-titulo-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.dashboard-card-logo {
+    height: 40px;
+    width: auto;
+    max-width: 96px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* Card com cor temática (d.cor) — usa a variável --dashboard-card-cor
+   injetada via style inline pelo DashboardCard. Faixa lateral fina em
+   vez de card colorido inteiro: identifica a operação sem saturar
+   visualmente quando 3+ cards ficam lado a lado. */
+.dashboard-card-colorido {
+    position: relative;
+    overflow: hidden;
+    border-left: 6px solid var(--dashboard-card-cor, var(--color-primary));
+    background-color: var(--color-surface);
+}
+
+.dashboard-card-colorido:hover {
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--dashboard-card-cor) 18%, transparent);
+}
+
+.dashboard-card-colorido .dashboard-card-titulo {
+    color: var(--dashboard-card-cor, var(--color-text));
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.5px;
+}
+
+.dashboard-card-colorido .dashboard-card-kpi-valor {
+    color: var(--dashboard-card-cor, var(--color-text));
+}
+
+.dashboard-card-colorido .dashboard-card-kpis {
+    border-top-color: color-mix(in srgb, var(--dashboard-card-cor) 25%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--dashboard-card-cor) 25%, transparent);
+}
+
+.dashboard-card-colorido .dashboard-card-botao {
+    background-color: var(--dashboard-card-cor) !important;
+    border-color: var(--dashboard-card-cor) !important;
+    color: white !important;
+    font-weight: var(--font-weight-semibold);
+}
+
+.dashboard-card-colorido .dashboard-card-botao:hover {
+    filter: brightness(0.92);
+}
+
+.dashboard-card-colorido > .card-body {
+    position: relative;
+    z-index: 1;
+}
+
+.dashboard-card-status {
+    font-size: var(--font-size-xs);
+    padding: 0.4em 0.7em;
+    display: inline-flex;
+    align-items: center;
+}
+
+.dashboard-card-descricao {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin: var(--space-3) 0;
+    min-height: 2.5rem;
+}
+
+.dashboard-card-kpis {
+    display: flex;
+    gap: var(--space-4);
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.dashboard-card-kpi {
+    flex: 1;
+}
+
+.dashboard-card-kpi-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dashboard-card-kpi-valor {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+}
+
+.dashboard-card-botao {
+    width: 100%;
+    /* empurra o "Acessar" pro fundo do card; com o card-body em flex column
+       abaixo, os botões ficam alinhados na base entre cards de alturas
+       diferentes (2 vs 3 KPIs, descrições de tamanhos distintos) */
+    margin-top: auto;
+}
+
+/* CardBody em coluna flex pra o margin-top:auto do botão funcionar. O .card
+   já é flex column com h-100 (Bootstrap), então o body cresce e o botão
+   desce pra base — CTAs alinhados no grid independente do conteúdo. */
+.dashboard-card > .card-body {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ============================================
+   Entrada dos cards (Home) + foco global
+   ============================================ */
+
+/* Fade + sobe ao montar. Como o grid e os KPIs são re-renderizados em
+   callback (busca/refresh), a animação reproduz a cada atualização — o
+   conteúdo "assenta" em vez de piscar. `both` deixa o card invisível antes
+   do delay (sem flash do estado final). */
+@keyframes card-enter {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+#home-grid .dashboard-card,
+#home-kpis-globais .kpi-card {
+    animation: card-enter 0.4s ease both;
+}
+
+/* Stagger: cada coluna do grid entra ~60ms depois da anterior (até 9 itens;
+   o 10º+ entra junto com o 9º — limite proposital pra não atrasar demais). */
+#home-grid .row > *:nth-child(1) .dashboard-card,
+#home-kpis-globais .row > *:nth-child(1) .kpi-card { animation-delay: 0ms; }
+#home-grid .row > *:nth-child(2) .dashboard-card,
+#home-kpis-globais .row > *:nth-child(2) .kpi-card { animation-delay: 60ms; }
+#home-grid .row > *:nth-child(3) .dashboard-card,
+#home-kpis-globais .row > *:nth-child(3) .kpi-card { animation-delay: 120ms; }
+#home-grid .row > *:nth-child(4) .dashboard-card,
+#home-kpis-globais .row > *:nth-child(4) .kpi-card { animation-delay: 180ms; }
+#home-grid .row > *:nth-child(5) .dashboard-card,
+#home-kpis-globais .row > *:nth-child(5) .kpi-card { animation-delay: 240ms; }
+#home-grid .row > *:nth-child(6) .dashboard-card,
+#home-kpis-globais .row > *:nth-child(6) .kpi-card { animation-delay: 300ms; }
+#home-grid .row > *:nth-child(7) .dashboard-card,
+#home-kpis-globais .row > *:nth-child(7) .kpi-card { animation-delay: 360ms; }
+#home-grid .row > *:nth-child(8) .dashboard-card,
+#home-kpis-globais .row > *:nth-child(8) .kpi-card { animation-delay: 420ms; }
+#home-grid .row > *:nth-child(n+9) .dashboard-card,
+#home-kpis-globais .row > *:nth-child(n+9) .kpi-card { animation-delay: 480ms; }
+
+/* Anel de foco de teclado consistente em toda interação clicável. Usa a
+   cor de apoio (alto contraste sobre superfícies claras e escuras) e só
+   aparece na navegação por teclado (:focus-visible, não :focus). */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible,
+.dropdown-item:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #home-grid .dashboard-card,
+    #home-kpis-globais .kpi-card {
+        animation: none;
+    }
+}
+
+/* ============================================
+   Catálogo
+   ============================================ */
+
+.catalogo-search {
+    max-width: 500px;
+}
+
+/* Foco de inputs/selects na cor de apoio (não no azul genérico do Bootstrap)
+   — anel suave + borda accent, consistente com o resto do chrome. */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+/* O ícone de lupa do InputGroup acompanha o tom de apoio. */
+.catalogo-search .input-group-text {
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    border-color: var(--color-border);
+}
+
+.catalogo-categorias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.catalogo-categorias .form-check {
+    margin: 0;
+    padding: 0;
+    min-height: auto;
+}
+
+.catalogo-categorias .form-check-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.catalogo-categorias .form-check-label {
+    display: inline-block;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 0.35em 0.9em;
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    background-color: var(--color-surface);
+    transition: all 0.15s ease-in-out;
+    margin: 0;
+}
+
+.catalogo-categorias .form-check-label:hover {
+    border-color: var(--color-primary);
+    color: var(--color-text);
+}
+
+.catalogo-categorias .form-check-input:checked + .form-check-label {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-primary-contrast);
+    font-weight: var(--font-weight-medium);
+}
+
+.catalogo-vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    color: var(--color-text-muted);
+    padding: var(--space-7) var(--space-6);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--color-text) 2%, var(--color-surface));
+}
+
+/* Ícone grande e discreto acima do texto — dá presença ao estado vazio
+   sem pesar. me-2 do inline some via margin:0 (vira bloco centralizado). */
+.catalogo-vazio i {
+    font-size: 2.5rem;
+    margin: 0 0 var(--space-3) 0 !important;
+    opacity: 0.45;
+    color: var(--color-accent);
+}
+
+
+/* ============================================
+   Telas de autenticação (/login, /acesso/<token>) — identidade visual
+   coerente com o banner da Home: gradient escuro + card branco
+   centralizado. Faz o usuário entrar e ver o mesmo "vocabulário visual"
+   que vai encontrar no dashboard.
+   ============================================ */
+.auth-screen {
+    position: relative;
+    overflow: hidden;
+    /* compensa o padding p-4 do dbc.Container global (app.py:204)
+       pra o gradient cobrir borda a borda */
+    margin: calc(-1 * var(--space-4));
+    padding: var(--space-5) var(--space-4);
+    min-height: calc(100vh - 100px);  /* navbar+footer */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(
+        135deg,
+        #1A1A1A 0%,
+        #2A2A2A 60%,
+        color-mix(in srgb, var(--color-primary) 30%, #1A1A1A) 100%
+    );
+}
+
+/* Círculo translúcido decorativo no canto — mesmo motivo do home-banner */
+.auth-screen::before {
+    content: "";
+    position: absolute;
+    right: -120px;
+    top: -120px;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--color-primary) 25%, transparent) 0%,
+        transparent 70%
+    );
+    pointer-events: none;
+}
+
+.auth-card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 460px;
+    background-color: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    padding: var(--space-5);
+}
+
+.auth-card-icone {
+    font-size: 2.25rem;
+    color: var(--color-primary);
+    margin-bottom: var(--space-2);
+}
+
+.auth-card-titulo {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    margin-bottom: var(--space-1);
+}
+
+.auth-card-subtitulo {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-4);
+}
+
+.auth-card .btn-primary {
+    background-color: var(--color-primary) !important;
+    border-color: var(--color-primary) !important;
+    color: #1A1A1A !important;
+    font-weight: var(--font-weight-semibold);
+}
+
+.auth-card .btn-primary:hover {
+    filter: brightness(0.95);
+}
+
+/* ============================================
+   /acesso/<token> — tela de login do cliente
+   ============================================
+   Logos das operações vêm em tamanhos arbitrários (a Tags é 410x340).
+   max-height + width:auto + object-fit:contain mantém proporção e cabe
+   no card sem quebrar layout. */
+.acesso-logo-operacao {
+    display: block;
+    max-height: 96px;
+    max-width: 220px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ============================================
+   Tela de erro padronizada (404, 500, etc.)
+   ============================================
+   Usada pelo componente TelaDeErro (Dash) e pela versão HTML pura dos
+   errorhandlers Flask. As classes precisam funcionar nos dois — daí o
+   CSS solto (não acoplado a componente dbc específico). */
+.tela-erro {
+    padding: 2rem 1rem;
+}
+
+.tela-erro-logo {
+    height: 64px;
+    width: auto;
+    margin-bottom: 2rem;
+}
+
+.tela-erro-codigo {
+    font-size: 6rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-text-muted);
+    margin-bottom: 0.5rem;
+}
+
+.tela-erro-titulo {
+    margin-bottom: 0.75rem;
+}
+
+.tela-erro-mensagem {
+    margin-bottom: 0;
+    font-size: 1.05rem;
+}
+
+/* ============================================
+   Dashboard Template
+   ============================================ */
+
+.dashboard-voltar {
+    position: fixed;
+    bottom: var(--space-5);
+    left: var(--space-5);
+    z-index: 1020;
+    padding: var(--space-2) var(--space-4);
+    background-color: var(--color-primary);
+    color: var(--color-primary-contrast);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 999px;
+    box-shadow: var(--shadow-lg);
+    text-decoration: none;
+    font-weight: var(--font-weight-medium);
+    display: inline-flex;
+    align-items: center;
+    transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.dashboard-voltar:hover {
+    color: var(--color-primary-contrast);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+}
+
+.dashboard-secao {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    box-shadow: var(--shadow-sm);
+}
+
+.dashboard-secao-titulo {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+    margin-bottom: var(--space-3);
+    display: flex;
+    align-items: center;
+}
+
+.dashboard-secao-placeholder {
+    color: var(--color-text-muted);
+    font-style: italic;
+    padding: var(--space-5);
+    text-align: center;
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+/* ============================================
+   Período Filter
+   ============================================ */
+
+.periodo-preset .Select-control,
+.periodo-preset .Select-menu-outer {
+    font-size: var(--font-size-sm);
+}
+
+.periodo-datas .DateInput_input {
+    font-size: var(--font-size-sm);
+    padding: 0.4rem 0.6rem;
+}
+
+.periodo-resumo {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    display: inline-flex;
+    align-items: center;
+}
+
+/* ============================================
+   Modal de permissões de dados (stepper 3 etapas)
+   ============================================ */
+
+.perm-stepper {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+}
+
+.perm-step-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex: 1;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    background-color: var(--color-bg);
+    font-size: var(--font-size-sm);
+}
+
+.perm-step-item .perm-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    font-weight: var(--font-weight-bold);
+    flex-shrink: 0;
+}
+
+.perm-step-item.perm-step-active {
+    color: var(--color-primary-contrast);
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+}
+
+.perm-step-item.perm-step-done {
+    color: #198754;
+    border-color: #198754;
+}
+
+.perm-step-item.perm-step-done .perm-step-num::before {
+    content: "\F26E";
+    font-family: "bootstrap-icons";
+}
+
+.perm-step-item.perm-step-done .perm-step-num {
+    font-size: 0;
+}
+
+.perm-step-item.perm-step-done .perm-step-num::before {
+    font-size: 1rem;
+}
+
+/* ============================================
+   Theme toggle (botão claro/escuro)
+   ============================================ */
+
+.navbar-container {
+    position: relative;
+}
+
+/* Wrapper dos botões à direita (tema + Sair quando autenticado). Antes
+   o theme-toggle se posicionava sozinho via absolute — agora o wrapper
+   é absolute e os filhos seguem em flex, pra acomodar múltiplos botões. */
+.navbar-direita {
+    position: absolute;
+    right: var(--space-4);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.navbar-sair {
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-weight: 500;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    transition: background 0.15s ease, color 0.15s ease,
+                box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.navbar-sair:hover {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-sm);
+}
+
+.theme-toggle-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease,
+                box-shadow 0.15s ease;
+}
+
+.theme-toggle-btn:hover {
+    background: var(--color-bg);
+    color: var(--color-primary);
+    transform: scale(1.05);
+    box-shadow: var(--shadow-sm);
+}
+
+.theme-toggle-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* ============================================
+   Skeleton dos gráficos (components/skeleton.py)
+   ============================================ */
+
+@keyframes skeleton-shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+/* Gradiente derivado dos tokens — funciona em claro e escuro (mistura o
+   texto sobre a superfície, então acompanha o tema sem regra extra). */
+.skeleton {
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-text) 6%, var(--color-surface)) 25%,
+        color-mix(in srgb, var(--color-text) 13%, var(--color-surface)) 37%,
+        color-mix(in srgb, var(--color-text) 6%, var(--color-surface)) 63%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+    border-radius: var(--radius-sm);
+}
+
+.skeleton-titulo { height: 1.1rem; width: 45%; margin-bottom: var(--space-2); }
+.skeleton-legenda { height: 0.8rem; width: 70%; margin-bottom: var(--space-4); }
+.skeleton-grafico { height: 260px; width: 100%; border-radius: var(--radius-md); }
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton { animation: none; }
+}
+
+/* ============================================
+   Refinamentos de UI — modal, dropdown, scrollbar, login
+   ============================================ */
+
+/* Logo da marca no topo do card de login (substitui o ícone genérico). */
+.auth-card-logo {
+    height: 52px;
+    width: auto;
+    object-fit: contain;
+    margin-bottom: var(--space-3);
+}
+
+/* Modais com cantos mais suaves e header/footer sem borda dura. */
+.modal-content {
+    border-radius: var(--radius-lg);
+    border: none;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.modal-header,
+.modal-footer {
+    border-color: var(--color-border);
+}
+
+/* Dropdowns do Dash 4 (tema claro): realce de hover/seleção no tom de apoio
+   em vez do azul genérico do Dash — alinha com o foco dos inputs. */
+:root {
+    --Dash-Fill-Interactive-Weak: var(--color-accent-soft);
+}
+
+.dash-dropdown-option:hover {
+    background-color: var(--color-accent-soft);
+}
+
+/* Selects/inputs com o mesmo raio do design system. */
+.form-control,
+.form-select,
+.input-group-text {
+    border-radius: var(--radius-md);
+}
+
+/* Scrollbar fina e discreta (WebKit/Chromium + Firefox) — toque premium no
+   desktop. No mobile a barra nativa some sozinha, então não interfere. */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-text) 22%, transparent);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--color-text) 38%, transparent);
+    background-clip: padding-box;
+}
+
+/* ============================================
+   Responsivo — ajustes para telas estreitas
+   ============================================ */
+
+/* KPIs da operação (Rastreadores web) ficam em 1 linha no desktop via
+   flex-nowrap; abaixo de lg isso esmagaria 7 cards — deixa quebrar. */
+@media (max-width: 991px) {
+    .op-kpis-web {
+        flex-wrap: wrap !important;
+    }
+}
+
+/* Banner da Home: título e padding menores no celular pra não dominar a
+   primeira dobra em tela pequena. */
+@media (max-width: 575px) {
+    .home-banner {
+        padding: var(--space-4);
+    }
+    .home-banner-titulo {
+        font-size: 1.6rem;
+    }
+    .home-banner-stats {
+        gap: var(--space-4);
+    }
+}
+
+/* ============================================
+   Dark Theme — overrides dos design tokens
+   ============================================
+   data-theme="dark" no <html> (via assets/theme.js) flipa os tokens.
+   Como o resto da folha usa var(--color-*), a maior parte da UI se ajusta
+   sozinha. Overrides explícitos abaixo só para componentes que dependiam
+   de utilitários do Bootstrap (bg-light, etc.). */
+
+[data-theme="dark"] {
+    /* Escada de cinzas: fundo do sistema (--color-bg) mais escuro,
+       superfície dos cards (--color-surface) visivelmente mais clara —
+       cria contraste claro entre o body e os gráficos/KPIs sem precisar
+       de glow/shadow (que somem em fundo escuro). Borda mais clara
+       reforça o limite do card. */
+    --color-bg: #0F0F0F;
+    --color-surface: #1F2937;
+    --color-border: #374151;
+    --color-text: #E9ECEF;
+    --color-text-muted: #9CA3AF;
+    --color-text-inverse: #1A1A1A;
+
+    /* Accent mais claro no escuro pra manter contraste; o "soft" vira um
+       tom translúcido em vez do quase-branco do tema claro. */
+    --color-accent: #60A5FA;
+    --color-accent-soft: rgba(96, 165, 250, 0.14);
+
+    /* Hairline some no fundo escuro — vira uma linha clara sutil. */
+    --ring-hairline: 0 0 0 1px rgba(255, 255, 255, 0.06);
+
+    /* Status um pouco mais brilhantes para manter contraste no fundo escuro. */
+    --color-success: #34D399;
+    --color-warning: #FB923C;
+    --color-danger:  #F87171;
+    --color-info:    #38BDF8;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* dbc.Navbar(color="light") aplica .bg-light com cor fixa — precisa
+   override explícito no dark para casar com o tema. */
+[data-theme="dark"] .navbar.bg-light {
+    background-color: var(--color-surface) !important;
+    border-bottom: 1px solid var(--color-border);
+}
+
+[data-theme="dark"] .navbar.bg-light .navbar-titulo {
+    color: var(--color-text);
+}
+
+[data-theme="dark"] .navbar.bg-light .navbar-subtitulo {
+    color: var(--color-text-muted);
+}
+
+/* Cards e superfícies de Bootstrap (.card, .modal-content, .dropdown-menu)
+   usam --bs-body-bg / --bs-body-color do Bootstrap. data-bs-theme="dark"
+   já cuida disso nativamente (Bootstrap 5.3+), mas reforço o fundo para
+   alinhar com nosso --color-surface. */
+[data-theme="dark"] .card,
+[data-theme="dark"] .modal-content,
+[data-theme="dark"] .dropdown-menu,
+[data-theme="dark"] .list-group-item {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+/* Inputs/selects/textareas no dark: o default do Bootstrap fica branco,
+   destoa do fundo escuro. */
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+[data-theme="dark"] .form-control::placeholder {
+    color: var(--color-text-muted);
+}
+
+/* Tabelas Dash (dash_table.DataTable) e tabelas Bootstrap.
+   O dash_table usa estilos inline na maioria das vezes, então o efeito
+   aqui é só nas tabelas .table do Bootstrap. */
+[data-theme="dark"] .table {
+    color: var(--color-text);
+}
+
+[data-theme="dark"] .table > :not(caption) > * > * {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+}
+
+/* ============================================
+   Dark — design tokens internos do Dash 4 (--Dash-*)
+   ============================================
+   O dcc.Dropdown e o dcc.DatePicker do Dash 4 são implementação própria
+   da equipe Dash (não usam mais react-select/react-dates). Eles leem as
+   variáveis CSS abaixo em :root. Sobrescrevendo aqui, todo o look-and-
+   feel dos filtros segue o tema sem precisar mirar cada classe interna.
+
+   Os valores light (default em :root) podem ficar como estão — só
+   precisamos do override pro dark. Algumas regras explícitas embaixo
+   pegam fundos hardcoded em containers que não usam token. */
+html[data-theme="dark"],
+[data-theme="dark"] {
+    --Dash-Fill-Inverse-Strong: var(--color-surface);
+    --Dash-Fill-Interactive-Strong: var(--color-primary);
+    --Dash-Fill-Interactive-Weak: color-mix(in srgb, var(--color-primary) 14%, transparent);
+    --Dash-Fill-Primary-Hover: rgba(255, 255, 255, 0.06);
+    --Dash-Fill-Primary-Active: rgba(255, 255, 255, 0.10);
+    --Dash-Fill-Disabled: rgba(255, 255, 255, 0.06);
+    --Dash-Stroke-Strong: var(--color-border);
+    --Dash-Stroke-Weak: rgba(255, 255, 255, 0.10);
+    --Dash-Text-Strong: var(--color-text);
+    --Dash-Text-Primary: var(--color-text);
+    --Dash-Text-Weak: var(--color-text-muted);
+    --Dash-Text-Disabled: rgba(255, 255, 255, 0.40);
+    --Dash-Shading-Strong: rgba(0, 0, 0, 0.55);
+    --Dash-Shading-Weak: rgba(0, 0, 0, 0.35);
+}
+
+/* ============================================
+   Dark — dcc.Dropdown (Dash 4 — classes .dash-dropdown-*)
+   ============================================
+   A maioria dos fundos vem dos tokens acima. As regras a seguir cobrem
+   containers que ou usam `background: #fff` literal ou ficam com a cor
+   nativa do <input>. */
+[data-theme="dark"] .dash-dropdown,
+[data-theme="dark"] .dash-dropdown-wrapper,
+[data-theme="dark"] .dash-dropdown-content {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+[data-theme="dark"] .dash-dropdown-value,
+[data-theme="dark"] .dash-dropdown-value-item,
+[data-theme="dark"] .dash-dropdown-value-count,
+[data-theme="dark"] .dash-dropdown-trigger-icon,
+[data-theme="dark"] .dash-dropdown-clear,
+[data-theme="dark"] .dash-dropdown-search-icon {
+    color: var(--color-text);
+}
+
+[data-theme="dark"] .dash-dropdown-search,
+[data-theme="dark"] .dash-dropdown-search input,
+[data-theme="dark"] .dash-dropdown input {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+/* Painel/menu suspenso */
+[data-theme="dark"] .dash-dropdown-options,
+[data-theme="dark"] .dash-dropdown-grid-container,
+[data-theme="dark"] .dash-dropdown-actions {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+[data-theme="dark"] .dash-dropdown-option {
+    background-color: transparent;
+    color: var(--color-text);
+}
+
+[data-theme="dark"] .dash-dropdown-option:hover,
+[data-theme="dark"] .dash-dropdown-option[aria-selected="true"] {
+    background-color: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface));
+    color: var(--color-text);
+}
+
+[data-theme="dark"] .dash-dropdown-action-button {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+/* ============================================
+   Dark — dcc.DatePicker (Dash 4 — classes .dash-datepicker-*)
+   ============================================ */
+[data-theme="dark"] .dash-datepicker,
+[data-theme="dark"] .dash-datepicker-input-wrapper,
+[data-theme="dark"] .dash-datepicker-input {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+[data-theme="dark"] .dash-datepicker-input::placeholder {
+    color: var(--color-text-muted);
+}
+
+[data-theme="dark"] .dash-datepicker-content,
+[data-theme="dark"] .dash-datepicker-calendar,
+[data-theme="dark"] .dash-datepicker-calendar-container,
+[data-theme="dark"] .dash-datepicker-calendar-wrapper,
+[data-theme="dark"] .dash-datepicker-controls,
+[data-theme="dark"] .dash-datepicker-month-nav,
+[data-theme="dark"] .dash-datepicker-month-sizer,
+[data-theme="dark"] .dash-datepicker-calendar-week,
+[data-theme="dark"] .dash-datepicker-calendar-month-header {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+[data-theme="dark"] .dash-datepicker-caret-icon,
+[data-theme="dark"] .dash-datepicker-clear,
+[data-theme="dark"] .dash-datepicker-close-button,
+[data-theme="dark"] .dash-datepicker-range-arrow {
+    color: var(--color-text-muted);
+}
+
+/* Dias do mês */
+[data-theme="dark"] .dash-datepicker-calendar-date-inside,
+[data-theme="dark"] .dash-datepicker-calendar-padding {
+    background-color: transparent;
+    color: var(--color-text);
+}
+
+[data-theme="dark"] .dash-datepicker-calendar-date-outside {
+    color: var(--color-text-muted);
+}
+
+[data-theme="dark"] .dash-datepicker-calendar-date-disabled {
+    color: rgba(255, 255, 255, 0.30);
+}
+
+[data-theme="dark"] .dash-datepicker-calendar-date-inside:hover {
+    background-color: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+}
+
+[data-theme="dark"] .dash-datepicker-calendar-date-selected {
+    background-color: var(--color-primary);
+    color: var(--color-primary-contrast);
+}
+
+[data-theme="dark"] .dash-datepicker-calendar-date-highlighted {
+    background-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-surface));
+    color: var(--color-text);
+}
+
+/* ============================================
+   Dark — dash_table.DataTable
+   ============================================
+   O DataTable usa estilos inline (vindos do Python), então só CSS com
+   !important consegue sobrescrever. Mantém o look-and-feel da Table do
+   components/table.py mas com fundo escuro. */
+[data-theme="dark"] .dash-table-container .dash-spreadsheet-container,
+[data-theme="dark"] .dash-table-container .dash-spreadsheet,
+[data-theme="dark"] .dash-table-container .dash-spreadsheet-inner {
+    background-color: var(--color-surface) !important;
+    color: var(--color-text) !important;
+}
+
+[data-theme="dark"] .dash-table-container .dash-cell,
+[data-theme="dark"] .dash-table-container .dash-header {
+    background-color: var(--color-surface) !important;
+    color: var(--color-text) !important;
+    border-color: var(--color-border) !important;
+}
+
+[data-theme="dark"] .dash-table-container .dash-header {
+    background-color: var(--color-bg) !important;
+    border-bottom-color: var(--color-border) !important;
+}
+
+/* Linhas ímpares (zebra) ficam um pouco mais claras que --color-surface
+   pra manter a leitura. */
+[data-theme="dark"] .dash-table-container .dash-spreadsheet tr:nth-child(odd) .dash-cell {
+    background-color: color-mix(in srgb, var(--color-text) 4%, var(--color-surface)) !important;
+}
+
+[data-theme="dark"] .dash-table-container .dash-filter input {
+    background-color: var(--color-bg) !important;
+    color: var(--color-text) !important;
+    border-color: var(--color-border) !important;
+}
+
+[data-theme="dark"] .dash-table-container .previous-next-container,
+[data-theme="dark"] .dash-table-container .page-number,
+[data-theme="dark"] .dash-table-container .current-page,
+[data-theme="dark"] .dash-table-container .first-page,
+[data-theme="dark"] .dash-table-container .last-page {
+    color: var(--color-text) !important;
+}
+
+/* ============================================
+   Plotly — fundo SEMPRE transparente; quem define a cor é o card por
+   trás (claro/escuro). Aplica nos 2 temas pra esconder qualquer figura
+   que tenha `paper_bgcolor` legado ainda no cache do client. */
+.js-plotly-plot,
+.js-plotly-plot .plot-container,
+.js-plotly-plot .plot-container .svg-container,
+.js-plotly-plot .main-svg {
+    background-color: transparent !important;
+}
+
+/* Os <rect class="bg"> são os retângulos do "paper" e do "plot area"
+   desenhados pelo próprio Plotly. Forçar fill transparente garante que
+   o card escuro apareça mesmo se o JSON da figura ainda trouxer "white". */
+.js-plotly-plot .bg,
+.js-plotly-plot rect.bg {
+    fill: rgba(0, 0, 0, 0) !important;
+}
+
+/* Reforço pro card que abriga o gráfico — em dark, segue --color-surface
+   (Bootstrap geralmente já cuida via data-bs-theme, mas as 3 classes
+   abaixo são as que usamos no projeto e damos a cor explícita). */
+[data-theme="dark"] .grafico-card,
+[data-theme="dark"] .dashboard-tv-grafico-card,
+[data-theme="dark"] .grafico-card .card-body,
+[data-theme="dark"] .dashboard-tv-grafico-card .card-body {
+    background-color: var(--color-surface) !important;
+    color: var(--color-text);
+}
+
+/* Texto SVG do Plotly no dark: ticks, títulos de eixo, título do gráfico,
+   legendas, anotações (incluindo subtítulos de subplots) e hover.
+   Necessário porque o `fill` é setado inline na <text> a partir do
+   `font.color` do Python (que é "#212529" — escuro). O relayoutPlotly do
+   theme.js só dispara DEPOIS da figura desenhar; pra evitar o flash de
+   texto escuro no primeiro paint quando o tema já começa em dark, esta
+   regra força a cor via CSS (CSS vence o atributo `fill` presentation). */
+[data-theme="dark"] .js-plotly-plot .xtick text,
+[data-theme="dark"] .js-plotly-plot .ytick text,
+[data-theme="dark"] .js-plotly-plot .x2tick text,
+[data-theme="dark"] .js-plotly-plot .y2tick text,
+[data-theme="dark"] .js-plotly-plot .xtitle,
+[data-theme="dark"] .js-plotly-plot .ytitle,
+[data-theme="dark"] .js-plotly-plot .x2title,
+[data-theme="dark"] .js-plotly-plot .y2title,
+[data-theme="dark"] .js-plotly-plot .gtitle,
+[data-theme="dark"] .js-plotly-plot .legendtext,
+[data-theme="dark"] .js-plotly-plot .annotation-text-g text,
+[data-theme="dark"] .js-plotly-plot .annotation text,
+[data-theme="dark"] .js-plotly-plot .infolayer text,
+[data-theme="dark"] .js-plotly-plot .g-gtitle text,
+[data-theme="dark"] .js-plotly-plot .g-xtitle text,
+[data-theme="dark"] .js-plotly-plot .g-ytitle text,
+[data-theme="dark"] .js-plotly-plot .colorbar text,
+[data-theme="dark"] .js-plotly-plot .pielayer text {
+    fill: var(--color-text) !important;
+}
+
+/* Texto dentro das barras (text="outside") — Plotly desenha como
+   <text class="bartext"> ou direto em .points text. */
+[data-theme="dark"] .js-plotly-plot .points text,
+[data-theme="dark"] .js-plotly-plot .bartext,
+[data-theme="dark"] .js-plotly-plot .barlabel {
+    fill: var(--color-text) !important;
+}
+
+/* Linhas dos eixos e ticks (paths/lines) seguem a borda no dark. */
+[data-theme="dark"] .js-plotly-plot .xaxis path.domain,
+[data-theme="dark"] .js-plotly-plot .yaxis path.domain,
+[data-theme="dark"] .js-plotly-plot .xtick > path,
+[data-theme="dark"] .js-plotly-plot .ytick > path {
+    stroke: var(--color-border) !important;
+}
+
+/* Linhas de grade do eixo Y (showgrid=True). */
+[data-theme="dark"] .js-plotly-plot .gridlayer .ygrid,
+[data-theme="dark"] .js-plotly-plot .gridlayer .xgrid {
+    stroke: var(--color-border) !important;
+    opacity: 0.5;
+}
+
+/* Barra de modo (modebar) do Plotly: ícones somem no fundo escuro. */
+[data-theme="dark"] .js-plotly-plot .modebar {
+    background-color: transparent !important;
+}
+
+[data-theme="dark"] .js-plotly-plot .modebar-btn path {
+    fill: var(--color-text-muted) !important;
+}
+
+[data-theme="dark"] .js-plotly-plot .modebar-btn:hover path {
+    fill: var(--color-text) !important;
+}
+
+/* ============================================
+   Barra de navegação entre painéis de um grupo
+   (ex.: Waker -> Empresa / Motoristas / Horários)
+   Renderizada no topo da operação por base_operacao._grupo_nav.
+   ============================================ */
+.grupo-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--color-surface, #fff);
+    border: 1px solid var(--color-border, #DEE2E6);
+    border-radius: 0.5rem;
+}
+.grupo-nav-rotulo {
+    font-size: var(--font-size-sm, 0.875rem);
+    font-weight: 600;
+    color: var(--color-text-muted, #6C757D);
+    margin-right: 0.25rem;
+}
+.grupo-nav-pill {
+    border-radius: 999px !important;
+}
+
+/* ============================================
+   Modo TV — MURAL DO GRUPO (base_operacao._grupo_tv_view)
+   Telas que percorrem todos os painéis do grupo (Waker → Motoristas → …),
+   cada uma com nome do painel + KPIs + gráficos. Reserva mais cromo que o
+   .tv-page-grade porque os KPIs ficam DENTRO de cada tela (não fixos no topo).
+   ============================================ */
+body.tv-mode-active .tv-page-grupo .dashboard-tv-grafico-card .dash-graph {
+    /* Os KPIs de cada painel ficam DENTRO da tela (não fixos no topo). Reserva
+       = cromo global (logos+nav ~130) + KPIs (~90) + folga, dividido pelas
+       linhas. 340 deixa as telas de 1 linha (ex.: Eventos = mapa + barra)
+       preencherem sem buraco, e as de 2 linhas (ex.: Motoristas) ainda cabem.
+       O nome do painel vai pro título do topo (tv_paginacao.js), sem ocupar
+       espaço aqui. */
+    height: calc((100vh - 340px) / var(--tv-grade-rows, 2) - 36px) !important;
+    min-height: 140px !important;
+}

@@ -1,0 +1,93 @@
+[
+  {
+    "nome": "api_dahs_JSL",
+    "dashboard_id": "jsl",
+    "url_externo": "http://201.28.168.50:8080/StandardApiAction_queryAlarmDetail.action?jsession=28462ff316a540fe8f0f3555c235fd8f&deviIdno=235058922952&begintime=2026-05-26%2000:00:00&endtime=2026-05-26%2023:59:00&armType=1,2,24,29,211,213,215,217,676,224,23,233,234,22,237,243,265,6,7,611,613,621,622,623,624,625,626,627,628,629,630,631,641,661,663,664,997,998,950,681,687,831,1018,1019,275,161,162,163,166,15,151,152,153,154,155,156,50,18,19,20,164,167,168,169,170,171,172,173,174,850,853,55,551,552,553,554,556,557,558,559,560,561,562,1017,60,601,602,603,604,605,606,609,610,619,632,633,634,635,636,637,638,642,640,6001,645,6002,6003,6004,1050,1051,%20404&currentPage=1&pageRecords=99999",
+    "tipo": "sqlite",
+    "host": "",
+    "porta": "",
+    "usuario": "",
+    "senha": "",
+    "database": "data/raw/api_data.db",
+    "query": "SELECT\n  a.guid AS \"GUID\",\n  strftime('%d/%m/%Y', CAST(a.stm AS INTEGER) / 1000, 'unixepoch', 'localtime') AS \"Data\",\n  datetime(CAST(a.stm AS INTEGER) / 1000, 'unixepoch', 'localtime') AS \"Hora de início\",\n  COALESCE(t.texto_pt, a.atpStr) AS \"Tipo de alarme\",\n  a.vid AS \"Número da placa\",\n  '' AS \"Severidade\",\n  CAST(a.stm AS INTEGER) AS stm_ms,\n  CAST(a.etm AS INTEGER) AS etm_ms\nFROM \"api_dahs_JSL\" a\nLEFT JOIN atp_traducoes t ON CAST(a.atp AS INTEGER) = t.atp",
+    "criado_em": "2026-05-26T11:29:19"
+  },
+  {
+    "nome": "dash_tags",
+    "dashboard_id": "tags",
+    "url_externo": "tag-platform-db.cfegu84mu8gn.us-east-1.rds.amazonaws.com",
+    "tipo": "postgres",
+    "host": "tag-platform-db.cfegu84mu8gn.us-east-1.rds.amazonaws.com",
+    "porta": "5432",
+    "usuario": "tagadmin",
+    "senha": "wny5OYQbqfeMDkM92DsV0v60",
+    "database": "tagplatform",
+    "query": "SELECT\n    id,\n    device_num   AS \"Número do dispositivo\",\n    nick_name    AS \"Apelido\",\n    custom_label AS \"Rótulo\",\n    mac          AS \"MAC\",\n    created_at   AS \"Criado em\",\n    updated_at   AS \"Atualizado em\"\n  FROM devices_device",
+    "criado_em": "2026-05-29T08:25:18"
+  },
+  {
+    "nome": "api_waker_resumo_executivo",
+    "dashboard_id": "waker",
+    "url_externo": "",
+    "tipo": "sqlite",
+    "host": "",
+    "porta": "",
+    "usuario": "",
+    "senha": "",
+    "database": "data/raw/api_data.db",
+    "query": "SELECT * FROM \"waker_resumo_executivo\" WHERE _snapshot_data = (SELECT MAX(_snapshot_data) FROM \"waker_resumo_executivo\")",
+    "criado_em": "2026-06-03T09:34:30"
+  },
+  {
+    "nome": "api_waker_motoristas",
+    "dashboard_id": "waker-motoristas",
+    "url_externo": "",
+    "tipo": "sqlite",
+    "host": "",
+    "porta": "",
+    "usuario": "",
+    "senha": "",
+    "database": "data/raw/api_data.db",
+    "query": "SELECT * FROM \"waker_motoristas\" WHERE _snapshot_data = (SELECT MAX(_snapshot_data) FROM \"waker_motoristas\")",
+    "criado_em": "2026-06-03T10:32:10"
+  },
+  {
+    "nome": "api_waker_horarios",
+    "dashboard_id": "waker-horarios",
+    "url_externo": "",
+    "tipo": "sqlite",
+    "host": "",
+    "porta": "",
+    "usuario": "",
+    "senha": "",
+    "database": "data/raw/api_data.db",
+    "query": "SELECT * FROM \"waker_horarios\" WHERE _snapshot_data = (SELECT MAX(_snapshot_data) FROM \"waker_horarios\")",
+    "criado_em": "2026-06-03T11:50:52"
+  },
+  {
+    "nome": "api_waker_motorista_individual",
+    "dashboard_id": "waker-motorista-individual",
+    "url_externo": "",
+    "tipo": "sqlite",
+    "host": "",
+    "porta": "",
+    "usuario": "",
+    "senha": "",
+    "database": "data/raw/api_data.db",
+    "query": "SELECT * FROM \"waker_motoristas\" WHERE _snapshot_data = (SELECT MAX(_snapshot_data) FROM \"waker_motoristas\")",
+    "criado_em": "2026-06-03T12:07:27"
+  },
+  {
+    "nome": "api_waker_eventos",
+    "dashboard_id": "waker-eventos",
+    "url_externo": "",
+    "tipo": "sqlite",
+    "host": "",
+    "porta": "",
+    "usuario": "",
+    "senha": "",
+    "database": "data/raw/api_data.db",
+    "query": "SELECT * FROM \"waker_eventos\"",
+    "criado_em": "2026-06-03T12:20:55"
+  }
+]

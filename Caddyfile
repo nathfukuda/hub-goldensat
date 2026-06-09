@@ -1,0 +1,27 @@
+# Reverse proxy de produção pro GSHub.
+#
+# {$DOMAIN} é substituído pelo valor do .env no boot do Caddy. Sem DOMAIN
+# definido, o Caddy não sobe — falha clara em vez de servir em endereço
+# errado.
+#
+# Caddy negocia certificado Let's Encrypt automaticamente na primeira
+# requisição HTTPS — não precisa de certbot, renovação automática.
+
+{$DOMAIN} {
+	reverse_proxy app:8050
+
+	# Headers de segurança básicos. HSTS força HTTPS pelos próximos 365 dias
+	# em qualquer browser que já visitou o site (defesa contra strip de TLS).
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	# Logs em stdout — caem no `docker compose logs caddy`.
+	log {
+		output stdout
+		format console
+	}
+}

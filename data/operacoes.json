@@ -1,0 +1,914 @@
+[
+  {
+    "id": "jsl",
+    "titulo": "JSL",
+    "descricao": "Acompanhamento das operações logísticas da JSL.",
+    "categoria": "Operacional",
+    "url": "/dashboards/jsl",
+    "kpis": [],
+    "status": "ativo",
+    "url_externo": null,
+    "cor": "#E30613",
+    "logo": "/assets/logo-jsl.png",
+    "aba": null,
+    "metricas": [
+      {
+        "label": "Total de alarmes",
+        "tipo": "contagem",
+        "coluna": "",
+        "valor": "",
+        "icone": "bi-graph-up"
+      },
+      {
+        "label": "Placas afetadas",
+        "tipo": "unicos",
+        "coluna": "Número da placa",
+        "valor": "",
+        "icone": "bi-graph-up"
+      },
+      {
+        "label": "Tipos de alarme",
+        "tipo": "unicos",
+        "coluna": "Tipo de alarme",
+        "valor": "",
+        "icone": "bi-graph-up"
+      },
+      {
+        "label": "Último alarme",
+        "tipo": "maximo",
+        "coluna": "Hora de início",
+        "valor": "",
+        "icone": "bi-graph-up"
+      }
+    ],
+    "graficos": [
+      {
+        "id": "g1",
+        "titulo": "Dias da semana",
+        "kind": "dias_semana",
+        "coluna": "Hora de início",
+        "top": 10
+      },
+      {
+        "id": "g2",
+        "titulo": "Horários",
+        "kind": "horarios",
+        "coluna": "Hora de início",
+        "top": 10
+      },
+      {
+        "id": "g3",
+        "titulo": "Eventos",
+        "kind": "distribuicao",
+        "coluna": "Tipo de alarme",
+        "top": 10
+      },
+      {
+        "id": "g4",
+        "titulo": "Ranking (Top 10 placas)",
+        "kind": "distribuicao",
+        "coluna": "Número da placa",
+        "top": 10
+      }
+    ],
+    "graficos_visiveis": [],
+    "token": "b46ddd0e9a734223ad00979f317225f4",
+    "senha_hash": "$2b$12$aky5fvqffOd54PCQyhr0quIpmFfK6xUXFEITXEANBNCGMBGVn3pDW",
+    "acesso_ativo": true,
+    "grupo": null,
+    "tv_por_pagina": null,
+    "tv_rotacao_segundos": null
+  },
+  {
+    "id": "tags",
+    "titulo": "Tags",
+    "descricao": "",
+    "categoria": "Inventário",
+    "url": "/dashboards/tags",
+    "kpis": [],
+    "status": "ativo",
+    "url_externo": null,
+    "cor": "#F0C010",
+    "logo": "/assets/logos/tags.png",
+    "aba": null,
+    "metricas": [
+      {
+        "label": "Total de registros",
+        "tipo": "contagem",
+        "coluna": "",
+        "valor": "",
+        "icone": "bi-graph-up"
+      },
+      {
+        "label": "Criado em (mais recente)",
+        "tipo": "maximo",
+        "coluna": "Criado em",
+        "valor": "",
+        "icone": "bi-graph-up"
+      },
+      {
+        "label": "Rótulo distintos",
+        "tipo": "unicos",
+        "coluna": "Rótulo",
+        "valor": "",
+        "icone": "bi-graph-up"
+      },
+      {
+        "label": "Soma de Tag",
+        "tipo": "soma",
+        "coluna": "Tag",
+        "valor": "",
+        "icone": "bi-graph-up"
+      }
+    ],
+    "graficos": [
+      {
+        "id": "g1",
+        "titulo": "Criado em por dia",
+        "kind": "serie_temporal",
+        "coluna": "Criado em",
+        "top": 10
+      },
+      {
+        "id": "g2",
+        "titulo": "Distribuição por Rótulo",
+        "kind": "distribuicao",
+        "coluna": "Rótulo",
+        "top": 10
+      },
+      {
+        "id": "g3",
+        "titulo": "Criado em por dia da semana",
+        "kind": "dias_semana",
+        "coluna": "Criado em",
+        "top": 10
+      }
+    ],
+    "graficos_visiveis": [],
+    "token": "4d36726904ae4441a12af663939a8db0",
+    "senha_hash": "$2b$12$OfljjgiPzZRp4ci.SpU0Tu6aSdt6ZwqstZ/08pd6gOpjzP.Q.d0Je",
+    "acesso_ativo": true,
+    "grupo": null,
+    "tv_por_pagina": null,
+    "tv_rotacao_segundos": null
+  },
+  {
+    "id": "infinity",
+    "titulo": "Infinity",
+    "descricao": "",
+    "categoria": "Outros",
+    "url": "/dashboards/infinity",
+    "kpis": [],
+    "status": "inativo",
+    "url_externo": null,
+    "cor": "#D4AF3D",
+    "logo": "/assets/logos/infinity.png",
+    "aba": null,
+    "metricas": [],
+    "graficos": [],
+    "graficos_visiveis": [],
+    "token": "87bd8557095d442ba75e53b2f8f41f4c",
+    "senha_hash": null,
+    "acesso_ativo": false,
+    "grupo": null,
+    "tv_por_pagina": null,
+    "tv_rotacao_segundos": null
+  },
+  {
+    "id": "parada-segura",
+    "titulo": "Parada Segura",
+    "descricao": "",
+    "categoria": "Outros",
+    "url": "/dashboards/parada-segura",
+    "kpis": [],
+    "status": "inativo",
+    "url_externo": null,
+    "cor": "#F5C518",
+    "logo": null,
+    "aba": null,
+    "metricas": [],
+    "graficos": [],
+    "graficos_visiveis": [],
+    "token": "9b359250af0144438206c9558fb76180",
+    "senha_hash": "$2b$12$.1/qbiHr7ux6a778eSIWkO8NkcoFtfxr2KzgX6XBUvcqQhtETX0QW",
+    "acesso_ativo": true,
+    "grupo": null,
+    "tv_por_pagina": null,
+    "tv_rotacao_segundos": null
+  },
+  {
+    "id": "rastreadores",
+    "titulo": "Rastreadores",
+    "descricao": "Acompanhamento operacional da frota por: posição, temperatura e bateria dos rastreadores, com alertas de frio e calor.",
+    "categoria": "Rastreamento",
+    "url": "/dashboards/rastreadores",
+    "kpis": [],
+    "status": "ativo",
+    "url_externo": null,
+    "cor": "#F0C010",
+    "logo": "/assets/logos/rastreadores.png",
+    "aba": "Temperatura e Posições",
+    "metricas": [
+      {
+        "label": "Total de leituras",
+        "tipo": "contagem",
+        "coluna": "",
+        "valor": "",
+        "icone": "bi-graph-up"
+      },
+      {
+        "label": "Temperatura média (°C)",
+        "tipo": "media",
+        "coluna": "TEMPERATURA",
+        "valor": "",
+        "icone": "bi-graph-up"
+      },
+      {
+        "label": "Bateria média (%)",
+        "tipo": "media",
+        "coluna": "BATERIA",
+        "valor": "",
+        "icone": "bi-graph-up"
+      },
+      {
+        "label": "Locais monitorados",
+        "tipo": "unicos",
+        "coluna": "Localização",
+        "valor": "",
+        "icone": "bi-graph-up"
+      }
+    ],
+    "graficos": [
+      {
+        "id": "g1",
+        "titulo": "Leituras por dia",
+        "kind": "serie_temporal",
+        "coluna": "Hora",
+        "top": 10
+      },
+      {
+        "id": "g2",
+        "titulo": "Leituras por hora do dia",
+        "kind": "horarios",
+        "coluna": "Hora",
+        "top": 10
+      },
+      {
+        "id": "g3",
+        "titulo": "Leituras por dia da semana",
+        "kind": "dias_semana",
+        "coluna": "Hora",
+        "top": 10
+      },
+      {
+        "id": "g4",
+        "titulo": "Top 10 locais (endereços)",
+        "kind": "distribuicao",
+        "coluna": "Localização",
+        "top": 10
+      }
+    ],
+    "graficos_visiveis": [],
+    "token": "ffbfd4167e694f4eaf132fe67986b761",
+    "senha_hash": "$2b$12$6UldQIfILYgAbMJlH7wKaei5PphMJRRclmr.z5FTz810ChDntLGPy",
+    "acesso_ativo": true,
+    "grupo": null,
+    "tv_por_pagina": null,
+    "tv_rotacao_segundos": null
+  },
+  {
+    "id": "waker",
+    "titulo": "Waker",
+    "descricao": "Acompanhamento waker app",
+    "categoria": "Outros",
+    "url": "/dashboards/waker",
+    "kpis": [],
+    "status": "ativo",
+    "url_externo": null,
+    "cor": "#0080F0",
+    "logo": "/assets/logos/waker.jpg",
+    "aba": null,
+    "metricas": [
+      {
+        "label": "Empresas monitoradas",
+        "tipo": "contagem",
+        "coluna": "",
+        "valor": "",
+        "icone": "bi-building"
+      },
+      {
+        "label": "Total de viagens",
+        "tipo": "soma",
+        "coluna": "total_viagens",
+        "valor": "",
+        "icone": "bi-signpost-2"
+      },
+      {
+        "label": "Motoristas",
+        "tipo": "soma",
+        "coluna": "total_motoristas",
+        "valor": "",
+        "icone": "bi-people"
+      },
+      {
+        "label": "KM rodados",
+        "tipo": "soma",
+        "coluna": "km_totais",
+        "valor": "",
+        "icone": "bi-speedometer2"
+      },
+      {
+        "label": "Score médio",
+        "tipo": "media",
+        "coluna": "score_medio",
+        "valor": "",
+        "icone": "bi-star-fill"
+      },
+      {
+        "label": "Eventos de risco",
+        "tipo": "soma",
+        "coluna": "total_eventos_risco",
+        "valor": "",
+        "icone": "bi-exclamation-triangle"
+      }
+    ],
+    "graficos": [
+      {
+        "id": "g1",
+        "titulo": "Top empresas por viagens",
+        "kind": "ranking",
+        "rotulo": "nome_fantasia",
+        "coluna": "total_viagens",
+        "top": 10,
+        "descricao": "Empresas com mais viagens no período."
+      },
+      {
+        "id": "g2",
+        "titulo": "Top empresas por KM rodados",
+        "kind": "ranking",
+        "rotulo": "nome_fantasia",
+        "coluna": "km_totais",
+        "top": 10,
+        "descricao": "Empresas com maior quilometragem."
+      },
+      {
+        "id": "g3",
+        "titulo": "Distribuição de comportamentos",
+        "kind": "colunas",
+        "colunas": [
+          {
+            "col": "total_behavior_atencao",
+            "label": "Atenção"
+          },
+          {
+            "col": "total_behavior_distracao",
+            "label": "Distração"
+          },
+          {
+            "col": "total_behavior_fadiga",
+            "label": "Fadiga"
+          },
+          {
+            "col": "total_behavior_sonolencia",
+            "label": "Sonolência"
+          }
+        ],
+        "descricao": "Total de eventos por estado comportamental detectado."
+      },
+      {
+        "id": "g4",
+        "titulo": "Distribuição de emoções",
+        "kind": "colunas",
+        "colunas": [
+          {
+            "col": "total_emotion_estresse",
+            "label": "Estresse"
+          },
+          {
+            "col": "total_emotion_neutro",
+            "label": "Neutro"
+          },
+          {
+            "col": "total_emotion_felicidade",
+            "label": "Felicidade"
+          },
+          {
+            "col": "total_emotion_tristeza",
+            "label": "Tristeza"
+          }
+        ],
+        "descricao": "Total de eventos por emoção detectada."
+      },
+      {
+        "id": "g5",
+        "titulo": "Atenção por dia da semana",
+        "kind": "colunas",
+        "colunas": [
+          {
+            "col": "total_atencao_segunda",
+            "label": "Seg"
+          },
+          {
+            "col": "total_atencao_terca",
+            "label": "Ter"
+          },
+          {
+            "col": "total_atencao_quarta",
+            "label": "Qua"
+          },
+          {
+            "col": "total_atencao_quinta",
+            "label": "Qui"
+          },
+          {
+            "col": "total_atencao_sexta",
+            "label": "Sex"
+          },
+          {
+            "col": "total_atencao_sabado",
+            "label": "Sáb"
+          },
+          {
+            "col": "total_atencao_domingo",
+            "label": "Dom"
+          }
+        ],
+        "descricao": "Total de eventos de atenção por dia da semana."
+      },
+      {
+        "id": "g6",
+        "titulo": "Telemetria — direção agressiva",
+        "kind": "colunas",
+        "colunas": [
+          {
+            "col": "total_frenagem_brusca",
+            "label": "Frenagens bruscas"
+          },
+          {
+            "col": "total_aceleracao_brusca",
+            "label": "Acelerações bruscas"
+          }
+        ],
+        "descricao": "Total de eventos de frenagem e aceleração bruscas."
+      }
+    ],
+    "graficos_visiveis": [
+      "g1",
+      "g2",
+      "g3",
+      "g4",
+      "g5",
+      "g6"
+    ],
+    "token": "99e1a3c6d25041b096bd3d1f0bf54f69",
+    "senha_hash": "$2b$12$6lTgbpMC1BguLcWBJiKl5u2z7ZRBheNkZ0YJjtzCE3H/CS9Q1aCPK",
+    "acesso_ativo": true,
+    "grupo": "waker",
+    "tv_por_pagina": 3,
+    "tv_rotacao_segundos": 15
+  },
+  {
+    "id": "waker-motoristas",
+    "titulo": "Waker · Motoristas",
+    "descricao": "Ranking e desempenho por motorista (GS Waker).",
+    "categoria": "Outros",
+    "url": "/dashboards/waker-motoristas",
+    "kpis": [],
+    "status": "ativo",
+    "url_externo": null,
+    "cor": "#0080F0",
+    "logo": "/assets/logos/waker.jpg",
+    "aba": null,
+    "metricas": [
+      {
+        "label": "Motoristas",
+        "tipo": "contagem",
+        "coluna": "",
+        "valor": "",
+        "icone": "bi-person-badge"
+      },
+      {
+        "label": "Score médio",
+        "tipo": "media",
+        "coluna": "score_medio",
+        "valor": "",
+        "icone": "bi-star-fill"
+      },
+      {
+        "label": "Total de viagens",
+        "tipo": "soma",
+        "coluna": "total_viagens",
+        "valor": "",
+        "icone": "bi-signpost-2"
+      },
+      {
+        "label": "KM rodados",
+        "tipo": "soma",
+        "coluna": "km_totais",
+        "valor": "",
+        "icone": "bi-speedometer2"
+      },
+      {
+        "label": "Eventos de risco",
+        "tipo": "soma",
+        "coluna": "total_eventos_risco",
+        "valor": "",
+        "icone": "bi-exclamation-triangle"
+      }
+    ],
+    "graficos": [
+      {
+        "id": "g1",
+        "titulo": "Top motoristas por eventos de risco",
+        "kind": "ranking",
+        "rotulo": "motorista_nome",
+        "coluna": "total_eventos_risco",
+        "top": 10,
+        "descricao": "Motoristas com mais eventos de risco."
+      },
+      {
+        "id": "g2",
+        "titulo": "Top motoristas por viagens",
+        "kind": "ranking",
+        "rotulo": "motorista_nome",
+        "coluna": "total_viagens",
+        "top": 10,
+        "descricao": "Motoristas mais ativos."
+      },
+      {
+        "id": "g3",
+        "titulo": "Top motoristas por KM rodados",
+        "kind": "ranking",
+        "rotulo": "motorista_nome",
+        "coluna": "km_totais",
+        "top": 10,
+        "descricao": "Motoristas com maior quilometragem."
+      },
+      {
+        "id": "g4",
+        "titulo": "Distribuição de comportamentos",
+        "kind": "colunas",
+        "colunas": [
+          {
+            "col": "total_behavior_atencao",
+            "label": "Atenção"
+          },
+          {
+            "col": "total_behavior_distracao",
+            "label": "Distração"
+          },
+          {
+            "col": "total_behavior_fadiga",
+            "label": "Fadiga"
+          },
+          {
+            "col": "total_behavior_sonolencia",
+            "label": "Sonolência"
+          }
+        ],
+        "descricao": "Total de eventos por comportamento (todos os motoristas)."
+      }
+    ],
+    "graficos_visiveis": [
+      "g1",
+      "g2",
+      "g3",
+      "g4"
+    ],
+    "token": "be943f7cad3d488d17f2c06b36779ab5",
+    "senha_hash": null,
+    "acesso_ativo": false,
+    "grupo": "waker",
+    "tv_por_pagina": null,
+    "tv_rotacao_segundos": null
+  },
+  {
+    "id": "waker-horarios",
+    "titulo": "Waker · Horários",
+    "descricao": "Horários críticos: atenção média por hora do dia.",
+    "categoria": "Outros",
+    "url": "/dashboards/waker-horarios",
+    "kpis": [],
+    "status": "ativo",
+    "url_externo": null,
+    "cor": "#0080F0",
+    "logo": "/assets/logos/waker.jpg",
+    "aba": null,
+    "metricas": [
+      {
+        "label": "Atenção média (%)",
+        "tipo": "media",
+        "coluna": "atencao_media",
+        "valor": "",
+        "icone": "bi-eye"
+      },
+      {
+        "label": "Atenção mínima (%)",
+        "tipo": "media",
+        "coluna": "atencao_minima",
+        "valor": "",
+        "icone": "bi-eye-slash"
+      },
+      {
+        "label": "Hora mais crítica",
+        "tipo": "texto",
+        "coluna": "hora_critica_label",
+        "valor": "",
+        "icone": "bi-clock-history"
+      }
+    ],
+    "graficos": [
+      {
+        "id": "g1",
+        "titulo": "Atenção média por hora do dia",
+        "kind": "serie_array",
+        "coluna": "attention_level_media_hora",
+        "descricao": "Nível médio de atenção por hora (00h–23h); vales = janelas críticas."
+      }
+    ],
+    "graficos_visiveis": [
+      "g1"
+    ],
+    "token": "1ed4dc4aad61a0234b8f3a794ef6c9c8",
+    "senha_hash": null,
+    "acesso_ativo": false,
+    "grupo": "waker",
+    "tv_por_pagina": null,
+    "tv_rotacao_segundos": null
+  },
+  {
+    "id": "waker-motorista-individual",
+    "titulo": "Waker · Análise Individual",
+    "descricao": "Perfil de risco por motorista — selecione um motorista no filtro.",
+    "categoria": "Outros",
+    "url": "/dashboards/waker-motorista-individual",
+    "kpis": [],
+    "status": "ativo",
+    "url_externo": null,
+    "cor": "#0080F0",
+    "logo": "/assets/logos/waker.jpg",
+    "aba": null,
+    "metricas": [
+      {
+        "label": "Score médio",
+        "tipo": "media",
+        "coluna": "score_medio",
+        "valor": "",
+        "icone": "bi-star-fill"
+      },
+      {
+        "label": "Viagens",
+        "tipo": "soma",
+        "coluna": "total_viagens",
+        "valor": "",
+        "icone": "bi-signpost-2"
+      },
+      {
+        "label": "KM rodados",
+        "tipo": "soma",
+        "coluna": "km_totais",
+        "valor": "",
+        "icone": "bi-speedometer2"
+      },
+      {
+        "label": "Eventos de risco",
+        "tipo": "soma",
+        "coluna": "total_eventos_risco",
+        "valor": "",
+        "icone": "bi-exclamation-triangle"
+      }
+    ],
+    "graficos": [
+      {
+        "id": "g1",
+        "titulo": "Comportamentos",
+        "kind": "colunas",
+        "colunas": [
+          {
+            "col": "total_behavior_atencao",
+            "label": "Atenção"
+          },
+          {
+            "col": "total_behavior_distracao",
+            "label": "Distração"
+          },
+          {
+            "col": "total_behavior_fadiga",
+            "label": "Fadiga"
+          },
+          {
+            "col": "total_behavior_sonolencia",
+            "label": "Sonolência"
+          }
+        ],
+        "descricao": "Eventos por comportamento do motorista selecionado."
+      },
+      {
+        "id": "g2",
+        "titulo": "Emoções",
+        "kind": "colunas",
+        "colunas": [
+          {
+            "col": "total_emotion_estresse",
+            "label": "Estresse"
+          },
+          {
+            "col": "total_emotion_neutro",
+            "label": "Neutro"
+          },
+          {
+            "col": "total_emotion_felicidade",
+            "label": "Felicidade"
+          },
+          {
+            "col": "total_emotion_tristeza",
+            "label": "Tristeza"
+          }
+        ],
+        "descricao": "Eventos por emoção do motorista selecionado."
+      },
+      {
+        "id": "g3",
+        "titulo": "Atenção por dia da semana",
+        "kind": "colunas",
+        "colunas": [
+          {
+            "col": "total_atencao_segunda",
+            "label": "Seg"
+          },
+          {
+            "col": "total_atencao_terca",
+            "label": "Ter"
+          },
+          {
+            "col": "total_atencao_quarta",
+            "label": "Qua"
+          },
+          {
+            "col": "total_atencao_quinta",
+            "label": "Qui"
+          },
+          {
+            "col": "total_atencao_sexta",
+            "label": "Sex"
+          },
+          {
+            "col": "total_atencao_sabado",
+            "label": "Sáb"
+          },
+          {
+            "col": "total_atencao_domingo",
+            "label": "Dom"
+          }
+        ],
+        "descricao": "Eventos de atenção por dia da semana do motorista selecionado."
+      }
+    ],
+    "graficos_visiveis": [
+      "g1",
+      "g2",
+      "g3"
+    ],
+    "token": "4e7d8c255fcbedb6d429b33358edd4f9",
+    "senha_hash": null,
+    "acesso_ativo": false,
+    "grupo": "waker",
+    "tv_por_pagina": null,
+    "tv_rotacao_segundos": null
+  },
+  {
+    "id": "waker-eventos",
+    "titulo": "Waker · Eventos",
+    "descricao": "Mapa e compliance dos eventos recentes (últimos 3000).",
+    "categoria": "Outros",
+    "url": "/dashboards/waker-eventos",
+    "kpis": [],
+    "status": "ativo",
+    "url_externo": null,
+    "cor": "#0080F0",
+    "logo": "/assets/logos/waker.jpg",
+    "aba": null,
+    "metricas": [
+      {
+        "label": "Eventos (recentes)",
+        "tipo": "contagem",
+        "coluna": "",
+        "valor": "",
+        "icone": "bi-card-list"
+      },
+      {
+        "label": "Obstruções de câmera",
+        "tipo": "contagem_cond",
+        "coluna": "behavior",
+        "valor": "OBSTRUCAO",
+        "icone": "bi-camera-video-off"
+      },
+      {
+        "label": "Sonolência",
+        "tipo": "contagem_cond",
+        "coluna": "behavior",
+        "valor": "SONOLENCIA",
+        "icone": "bi-moon"
+      },
+      {
+        "label": "Distração",
+        "tipo": "contagem_cond",
+        "coluna": "behavior",
+        "valor": "DISTRACAO",
+        "icone": "bi-eye-slash"
+      }
+    ],
+    "graficos": [
+      {
+        "id": "g1",
+        "titulo": "Mapa de eventos",
+        "kind": "mapa",
+        "lat": "latitude",
+        "lon": "longitude",
+        "rotulo": "behavior",
+        "descricao": "Localização dos eventos recentes (passe o mouse pra ver o comportamento)."
+      },
+      {
+        "id": "g2",
+        "titulo": "Eventos por comportamento",
+        "kind": "distribuicao",
+        "coluna": "behavior",
+        "top": 10,
+        "descricao": "Distribuição dos eventos por tipo de comportamento (compliance/uso indevido)."
+      }
+    ],
+    "graficos_visiveis": [
+      "g1",
+      "g2"
+    ],
+    "token": "e125ee9c6bd7ebf577092f8e732dd573",
+    "senha_hash": null,
+    "acesso_ativo": false,
+    "grupo": "waker",
+    "tv_por_pagina": null,
+    "tv_rotacao_segundos": null
+  },
+  {
+    "id": "jamef",
+    "titulo": "Jamef",
+    "descricao": "Acompanhamento das operacoes logisticas da Jamef.",
+    "categoria": "Operacional",
+    "url": "/dashboards/jamef",
+    "kpis": [],
+    "status": "ativo",
+    "url_externo": null,
+    "cor": "#D02030",
+    "logo": "/assets/logos/jamef.png",
+    "aba": null,
+    "metricas": [
+      {
+        "label": "Total de Missões",
+        "tipo": "contagem",
+        "coluna": "",
+        "valor": "",
+        "icone": "bi-flag",
+        "cor": "#EE7203"
+      },
+      {
+        "label": "Total de KM",
+        "tipo": "soma",
+        "coluna": "km",
+        "valor": "",
+        "icone": "bi-speedometer2",
+        "cor": "#1971C2"
+      },
+      {
+        "label": "Total de Horas",
+        "tipo": "soma",
+        "coluna": "horas",
+        "valor": "",
+        "icone": "bi-clock-history",
+        "cor": "#2F9E44"
+      },
+      {
+        "label": "Horas Extras",
+        "tipo": "soma",
+        "coluna": "horas_extras",
+        "valor": "",
+        "icone": "bi-hourglass-split",
+        "cor": "#E8590C"
+      },
+      {
+        "label": "KM Extras",
+        "tipo": "soma",
+        "coluna": "km_extras",
+        "valor": "",
+        "icone": "bi-plus-circle",
+        "cor": "#9C36B5"
+      }
+    ],
+    "graficos": [],
+    "graficos_visiveis": [],
+    "token": "afa676a1f962476c98143ffa5e3271f9",
+    "senha_hash": "$2b$12$A1Qt70RiEP9Jt1znSszg6uzVNdBaOYXAO9Zdj023plkp3Qjf.zbHK",
+    "acesso_ativo": true,
+    "grupo": null,
+    "tv_por_pagina": null,
+    "tv_rotacao_segundos": null
+  }
+]

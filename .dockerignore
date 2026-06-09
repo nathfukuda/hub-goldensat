@@ -1,0 +1,56 @@
+# Git
+.git/
+.gitignore
+.github/
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Ambientes virtuais NUNCA vão na imagem
+venv/
+.venv/
+env/
+
+# Secrets vêm via env_file no compose, não na imagem
+.env
+.env.*
+!.env.example
+
+# Estado local (vem via volume)
+.flask_session/
+.admin
+.admin.bak
+app_run.log
+*.log
+
+# IDE / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# Documentação (não precisa no container)
+DEPLOY.md
+README.md
+hub_ver2.md
+estudos.md
+Tasks.md
+*.md
+
+# Scripts locais
+liberar_porta_8050.bat
+
+# Docker artifacts (não copiar pra dentro de si mesmo)
+Dockerfile
+.dockerignore
+docker-compose.yml
+docker-compose.*.yml
+
+# Tooling
+.editorconfig

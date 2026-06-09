@@ -1,0 +1,142 @@
+# Stack do GSHub.
+#
+# Dev local (Windows com Docker Desktop):
+#   docker compose up --build       # primeira vez, constrói imagem
+#   docker compose up -d            # rodar em background
+#   docker compose logs -f          # acompanhar logs
+#   docker compose down             # parar tudo
+#
+# Produção (EC2): o mesmo arquivo serve. A diferença é que em prod você
+# coloca um Caddy ou nginx na frente em 80/443 e mantém o app só na rede
+# interna do Docker (ou abre 8050 só pra reverse proxy local).
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: gshub:local
+    container_name: gshub-app
+    restart: unless-stopped
+
+    ports:
+      # HOST:CONTAINER. Em dev, "8050:8050" deixa http://localhost:8050.
+      # Em prod sem reverse proxy, troque para "80:8050".
+      - "8050:8050"
+
+    env_file:
+      - .env
+
+    environment:
+      - PORT=8050
+      # Agendamento via Celery Beat (container 'beat'); a thread in-process
+      # do app fica desligada pra não duplicar a ingestão.
+      - USE_CELERY=1
+      - CELERY_BROKER_URL=redis://redis:6379/0
+
+    depends_on:
+      redis:
+        condition: service_healthy
+
+    volumes:
+      # Estado da aplicação (configs JSON, uploads, sqlite). Bind mount
+      # garante que dados sobrevivem a `docker compose down` e a rebuilds.
+      - ./data:/app/data
+
+      # Sessões Flask em volume nomeado — Docker gerencia permissões e
+      # o volume persiste mesmo se o container for recriado. Evita que
+      # usuários percam sessão em todo restart.
+      - flask_sessions:/app/.flask_session
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8050/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+    logging:
+      # Limita o tamanho dos arquivos de log do Docker pra não encher
+      # disco em prod (logs também vão pro stdout do gunicorn).
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Broker do Celery. Redis enxuto; dados são efêmeros (fila de tasks), então
+  # sem volume — se cair, o Beat reenfileira no próximo tick.
+  redis:
+    image: redis:7-alpine
+    container_name: gshub-redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Worker: executa as tasks de ingestão. Mesma imagem do app, comando
+  # diferente. No container (Linux) o pool 'prefork' funciona normal — o
+  # caveat do --pool=solo é só pra quem roda o worker no Windows fora do Docker.
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: gshub:local
+    container_name: gshub-worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - USE_CELERY=1
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    # Compartilha data/ com o app: o worker grava no SQLite/JSON e o web lê.
+    volumes:
+      - ./data:/app/data
+    entrypoint: ["/usr/bin/tini", "--"]
+    command: ["celery", "-A", "celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    # Desliga o healthcheck HTTP herdado da imagem do app (curl :8050) — o
+    # worker não serve HTTP, então ficava "unhealthy" à toa. Saúde do worker
+    # é via logs / `celery -A celery_app inspect ping`.
+    healthcheck:
+      disable: true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Beat: agendador. Dispara ingerir_todas_task no INGEST_INTERVALO_MIN.
+  # Um único container beat — dois beats duplicariam os disparos.
+  beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: gshub:local
+    container_name: gshub-beat
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - USE_CELERY=1
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    entrypoint: ["/usr/bin/tini", "--"]
+    command: ["celery", "-A", "celery_app", "beat", "--loglevel=INFO"]
+    # Sem healthcheck HTTP (beat não serve HTTP) — ver nota no worker.
+    healthcheck:
+      disable: true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  flask_sessions:
+    name: gshub_flask_sessions

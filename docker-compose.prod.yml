@@ -1,0 +1,61 @@
+# Overlay de produção (EC2).
+#
+# Em dev (Windows):
+#   docker compose up                          # só app, expõe 8050 local
+#
+# Em prod (EC2):
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#   ↑ adiciona Caddy (80/443, HTTPS automático) e tira a 8050 da exposição
+#     pública — o mundo só fala com a app via Caddy.
+#
+# Pré-requisitos no .env da EC2:
+#   DOMAIN=hub.exemplo.com.br      (registro A apontando pro IP da EC2)
+#   HTTPS_ENABLED=1                (faz o cookie de sessão sair com Secure)
+
+services:
+  app:
+    # !reset apaga o mapeamento "8050:8050" herdado do docker-compose.yml.
+    # Em prod a porta 8050 só existe dentro da rede do Docker — Caddy
+    # alcança pelo hostname "app" (DNS interno do compose).
+    ports: !reset []
+    environment:
+      - PORT=8050
+      - HTTPS_ENABLED=1
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: gshub-caddy
+    restart: unless-stopped
+
+    # 80 redireciona pra 443 (config no Caddyfile). 443 é o tráfego real.
+    ports:
+      - "80:80"
+      - "443:443"
+
+    # Caddyfile read-only — config não muda em runtime.
+    # caddy_data persiste certificados Let's Encrypt entre restarts (sem
+    # isto, Caddy rebate o ACME a cada subida e pode bater rate limit).
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+    # DOMAIN entra no Caddyfile via {$DOMAIN} (substituição feita pelo Caddy
+    # no boot). env_file pra puxar do .env junto com o resto da config.
+    env_file:
+      - .env
+
+    depends_on:
+      - app
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  caddy_data:
+    name: gshub_caddy_data
+  caddy_config:
+    name: gshub_caddy_config
