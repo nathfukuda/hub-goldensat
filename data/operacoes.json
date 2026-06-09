@@ -198,16 +198,16 @@
   },
   {
     "id": "rastreadores",
-    "titulo": "Rastreadores",
+    "titulo": "Grupo Mateus - Rastreadores",
     "descricao": "Acompanhamento operacional da frota por: posição, temperatura e bateria dos rastreadores, com alertas de frio e calor.",
     "categoria": "Rastreamento",
     "url": "/dashboards/rastreadores",
     "kpis": [],
     "status": "ativo",
     "url_externo": null,
-    "cor": "#F0C010",
+    "cor": "#0060A0",
     "logo": "/assets/logos/rastreadores.png",
-    "aba": "Temperatura e Posições",
+    "aba": null,
     "metricas": [
       {
         "label": "Total de leituras",
