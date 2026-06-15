@@ -75,6 +75,14 @@ else:
     from data import scheduler as api_scheduler  # noqa: E402
     api_scheduler.iniciar()
 
+# Pré-aquece o cache de dados das operações em background, pra que o primeiro
+# acesso (inclusive o cliente que entra por token) não pague o custo de leitura
+# a frio (ex.: ~1,5s do Excel do Rastreadores). Roda sempre no processo web —
+# o cache é por-processo, independente do scheduler/Celery. Import tardio pelas
+# env vars já carregadas acima.
+from data import prewarm  # noqa: E402
+prewarm.iniciar()
+
 
 # Fontes da marca: Plus Jakarta Sans (títulos/números — mais personalidade
 # que a font stack do sistema) + Inter (corpo — excelente legibilidade em

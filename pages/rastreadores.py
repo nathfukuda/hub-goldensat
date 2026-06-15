@@ -250,12 +250,23 @@ def _graph(
     )
 
 
+def _horas(df: pd.DataFrame) -> pd.Series:
+    """Coluna 'Hora' parseada para datetime, CACHEADA (page_data._parsed_datetime).
+
+    Cada figura reparseava `pd.to_datetime` na coluna inteira (~51k linhas) do
+    zero — 4+ parses por carga de página, ~0,1s cada. O parser cacheado parseia
+    UMA vez por DataFrame (chave = id(df)+len) e reusa entre todas as figuras e
+    entre recarregamentos enquanto o df viver no cache do reader (dd/mm/yyyy via
+    dayfirst). Mantém o índice do df, então alinha com as demais colunas."""
+    return page_data._parsed_datetime(df, "Hora", False)
+
+
 def _fig_temp_diaria(df: pd.DataFrame) -> go.Figure:
     """Mín/méd/máx de temperatura por dia, calculado das LEITURAS REAIS
     da aba principal (não da aba 'Temperatura', que estava inconsistente
     com os dados). Assim bate com KPIs, mapa e o restante do painel."""
     d = pd.DataFrame({
-        "dia": pd.to_datetime(df["Hora"], errors="coerce", dayfirst=True),
+        "dia": _horas(df),
         "t": _num(df["TEMPERATURA"]),
     }).dropna(subset=["dia", "t"])
     g = (
@@ -290,7 +301,7 @@ def _fig_temp_diaria(df: pd.DataFrame) -> go.Figure:
 
 
 def _fig_registros_dia(df: pd.DataFrame) -> go.Figure:
-    dt = pd.to_datetime(df["Hora"], errors="coerce", dayfirst=True)
+    dt = _horas(df)
     por_dia = dt.dropna().dt.date.value_counts().sort_index()
     x = [d.strftime("%d/%m") for d in por_dia.index]
     y = list(por_dia.values)
@@ -353,7 +364,7 @@ _DIAS_SEMANA_PT = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
 def _fig_registros_hora(df: pd.DataFrame) -> go.Figure:
     """Volume de leituras por hora do dia (0–23h) — revela o padrão de
     transmissão dos dispositivos ao longo do dia."""
-    dt = pd.to_datetime(df["Hora"], errors="coerce", dayfirst=True).dropna()
+    dt = _horas(df).dropna()
     cont = dt.dt.hour.value_counts().reindex(range(24), fill_value=0).sort_index()
     x = [f"{h:02d}h" for h in cont.index]
     y = list(cont.values)
@@ -368,7 +379,7 @@ def _fig_registros_hora(df: pd.DataFrame) -> go.Figure:
 
 def _fig_registros_semana(df: pd.DataFrame) -> go.Figure:
     """Volume de leituras por dia da semana (seg–dom)."""
-    dt = pd.to_datetime(df["Hora"], errors="coerce", dayfirst=True).dropna()
+    dt = _horas(df).dropna()
     cont = dt.dt.weekday.value_counts().reindex(range(7), fill_value=0).sort_index()
     y = list(cont.values)
     fig = go.Figure(go.Bar(
@@ -760,7 +771,7 @@ def _tv_view(defs, kpis, mapa_fig, comp_fig):
 # ============================================
 
 def _periodo_data(df: pd.DataFrame):
-    dt = pd.to_datetime(df["Hora"], errors="coerce", dayfirst=True).dropna()
+    dt = _horas(df).dropna()
     if dt.empty:
         return None, None
     return dt.min().date(), dt.max().date()
