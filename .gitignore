@@ -8,6 +8,13 @@
 
 # Flag local de admin
 .admin
+.admin.bak
+
+# Estado/runtime gerado pela app (vem por volume em prod; nao versionar)
+*.log
+*.db
+*.sqlite
+*.sqlite3
 
 # Python
 __pycache__/
