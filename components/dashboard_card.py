@@ -2,6 +2,7 @@ from dash import html
 import dash_bootstrap_components as dbc
 
 from data import saude
+from data.page_data import eh_ao_vivo
 from data.schema import Dashboard, DashboardStatus
 
 
@@ -26,6 +27,18 @@ _SAUDE_META = {
 
 
 def _bolinha_saude(op_id: str):
+    # Operação de fonte ao vivo (ex.: GS Acionamento): não tem fonte local
+    # de ingestão pra monitorar — os dados vêm na hora pela API. Em vez da
+    # bolinha de saúde (que ficaria "sem dado" cinza ou era marcada "erro"),
+    # mostra um indicador "ao vivo" neutro/positivo.
+    if eh_ao_vivo(op_id):
+        return html.Span(
+            html.I(className="bi bi-broadcast"),
+            title="Dados ao vivo — buscados direto da API da operação",
+            style={"color": "#16A34A", "fontSize": "0.8rem", "lineHeight": "1"},
+            className="dashboard-card-saude me-2",
+        )
+
     estado = saude.estado(op_id)
     cor, texto = _SAUDE_META[estado["status"]]
     titulo = texto

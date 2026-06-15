@@ -162,6 +162,15 @@ def sair():
     return redirect(f"/acesso/{token}" if token else "/login")
 
 
+@server.route("/dashboard/admin/")
+@server.route("/dashboard/admin")
+def _dashboard_admin_alias():
+    """O GS Acionamento redireciona o ADMIN pra cá (sem token na URL). Servimos
+    o mesmo painel admin de /dashboard (fluxo interno, token de serviço do
+    .env). Redirect simples — a página /dashboard já decide o fluxo admin."""
+    return redirect("/dashboard")
+
+
 @server.route("/catalogo")
 def _redirecionar_catalogo():
     """URL legada — a página /catalogo foi consolidada na Home (busca +

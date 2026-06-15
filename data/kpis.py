@@ -44,6 +44,12 @@ KPI_BUILDERS: dict[str, Callable[[pd.DataFrame], list[KPI]]] = {
 
 
 def compute_kpis(dashboard_id: str) -> list[KPI] | None:
+    # Fonte ao vivo (GS Acionamento): KPIs do card vêm do resumo admin buscado
+    # na API (não há fonte local). Best-effort e cacheado em data.gs_acionamento.
+    if dashboard_id == "gs-acionamento":
+        from data import gs_acionamento as gs
+        return gs.kpis_card_admin()
+
     builder = KPI_BUILDERS.get(dashboard_id)
     if builder:
         df = _carregar(dashboard_id)

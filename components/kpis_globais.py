@@ -8,6 +8,7 @@ from components.kpi_card import KPICard
 from data import atualizacao, db_config, saude
 from data.dashboards import DASHBOARDS
 from data.kpis import _carregar
+from data.page_data import FONTES_AO_VIVO
 from data.operacoes_custom import OPERACOES_FILE
 from data.readers import listar_arquivos
 from data.schema import DashboardStatus, KPI
@@ -80,8 +81,12 @@ def _agregar_metricas_genericas() -> tuple[int, int, int]:
         except Exception:
             return None
 
-    with ThreadPoolExecutor(max_workers=min(8, operacoes_ativas)) as pool:
-        dfs = list(pool.map(_carregar_safe, [d.id for d in ativos]))
+    # Fontes ao vivo (ex.: GS Acionamento) não têm fonte local pra carregar —
+    # ficam de fora da varredura (senão somariam 0 registros e poluiriam a
+    # contagem). Seguem contando em operacoes_ativas (são operações reais).
+    ids_locais = [d.id for d in ativos if d.id not in FONTES_AO_VIVO]
+    with ThreadPoolExecutor(max_workers=min(8, max(1, len(ids_locais)))) as pool:
+        dfs = list(pool.map(_carregar_safe, ids_locais))
 
     total_registros = 0
     datasets_carregados = 0
@@ -119,7 +124,13 @@ def _saude_resumo(ativos_ids: list[str]) -> tuple[str, str, bool]:
 
 def _kpis_globais() -> list[KPI]:
     operacoes_ativas, total_registros, datasets = _agregar_metricas_genericas()
-    ativos_ids = [d.id for d in DASHBOARDS if d.status == DashboardStatus.ATIVO]
+    # Saúde das Fontes só considera operações com fonte local — as ao vivo
+    # (GS Acionamento) não têm fonte pra monitorar e não devem contar como
+    # "sem dado"/"erro" no agregado.
+    ativos_ids = [
+        d.id for d in DASHBOARDS
+        if d.status == DashboardStatus.ATIVO and d.id not in FONTES_AO_VIVO
+    ]
     saude_valor, saude_cor, saude_alarm = _saude_resumo(ativos_ids)
 
     # Todos os cards são neutros (superfície branca, número escuro legível).

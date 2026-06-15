@@ -55,6 +55,20 @@ def dashboard_por_id(dashboard_id: str | None):
     return next((d for d in DASHBOARDS if d.id == dashboard_id), None)
 
 
+# Operações de fonte AO VIVO: NÃO têm fonte local de ingestão (Excel/DB/mock)
+# — os dados são buscados na hora pela API da própria operação (ex.: GS
+# Acionamento, pages/gs_acionamento.py). O monitoramento de saúde por fonte
+# local não se aplica a elas; sem isto, a varredura de fontes da Home as
+# marcaria como "erro" (Sem fonte de dados) e a bolinha do card ficaria
+# vermelha. Ponto único de verdade — consumido aqui e em kpis_globais.
+FONTES_AO_VIVO: set[str] = {"gs-acionamento"}
+
+
+def eh_ao_vivo(dashboard_id: str) -> bool:
+    """True se a operação é de fonte ao vivo (sem ingestão local)."""
+    return dashboard_id in FONTES_AO_VIVO
+
+
 def carregar_dados_com_erro(
     dashboard_id: str,
     sheet: str | None = None,
@@ -69,6 +83,11 @@ def carregar_dados_com_erro(
     pelo seletor de planilha na tela, para o cliente alternar abas sem
     mexer na config. Ignorado por fontes sem abas (CSV/banco).
     """
+    # Fonte ao vivo: não tem fonte local pra varrer — não é erro, é por design.
+    # Retorna sem dado e SEM marcar saúde (a operação se vira sozinha na API).
+    if dashboard_id in FONTES_AO_VIVO:
+        return None, None
+
     dashboard = dashboard_por_id(dashboard_id)
     aba = sheet if sheet else getattr(dashboard, "aba", None)
     kwargs = {"sheet": aba} if aba else {}
