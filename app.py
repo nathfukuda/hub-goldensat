@@ -138,6 +138,25 @@ server.secret_key = _secret  # explícito, conforme especificado
 Session(server)
 
 
+# --- Proxy reverso (Caddy) -----------------------------------------------
+# Em produção a app roda atrás do Caddy: o request chega da rede interna do
+# Docker, então request.remote_addr seria o IP do PROXY (não o do cliente) e
+# request.scheme seria "http". ProxyFix lê os headers X-Forwarded-For/-Proto/
+# -Host que o Caddy injeta e restaura o IP e o esquema reais — essencial pro
+# rate-limit por IP da tela de token (pages/acesso.py: sem isso, todos os
+# clientes parecem vir do mesmo IP e um brute-force trancaria todo mundo) e
+# pra geração correta de URLs https.
+#
+# Só ligamos atrás de proxy (HTTPS_ENABLED=1 em prod). Em dev, sem proxy,
+# confiar nesses headers deixaria um cliente forjar o próprio IP.
+if os.environ.get("HTTPS_ENABLED", "").strip().lower() in ("1", "true", "yes"):
+    from werkzeug.middleware.proxy_fix import ProxyFix  # noqa: E402
+
+    # x_for/x_proto/x_host=1: confiamos em UMA camada de proxy (o Caddy).
+    server.wsgi_app = ProxyFix(server.wsgi_app, x_for=1, x_proto=1, x_host=1)
+    logger.info("ProxyFix ativado (atrás de proxy reverso / HTTPS_ENABLED).")
+
+
 # Aviso no boot se o admin não estiver configurado — em dev é comum, em
 # prod é uma porta aberta (ninguém consegue logar como admin sem isso,
 # mas o admin pode esquecer de setar).

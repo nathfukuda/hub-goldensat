@@ -504,13 +504,34 @@ cp .env.example .env
 nano .env
 ```
 
-Preencha:
+Preencha — **checklist completo de produção** (o que NÃO pode ficar no valor de dev):
 
-- `SECRET_KEY` — gere com `python3 -c "import secrets; print(secrets.token_urlsafe(64))"`
+**🔐 Segurança (obrigatório trocar):**
+
+- `SECRET_KEY` — gere uma **nova** na EC2: `python3 -c "import secrets; print(secrets.token_urlsafe(64))"`. Nunca reusar a de dev.
 - `ADMIN_USUARIO` — `admin` (ou outro)
-- `ADMIN_SENHA_HASH` — gere localmente na sua máquina antes (precisa do venv): `python -c "from auth import gerar_hash_senha; print(gerar_hash_senha('SUA_SENHA_FORTE'))"`
-- `DB_SENHA_*` — uma por conexão de banco (PostgreSQL/MySQL/SQL Server externo)
+- `ADMIN_SENHA_HASH` — gere localmente (precisa do venv): `python -c "from auth import gerar_hash_senha; print(gerar_hash_senha('SUA_SENHA_FORTE'))"`. O default de dev é `admin/admin` — **trocar**.
+- `DB_SENHA_*` — uma por conexão de banco externo (PostgreSQL/MySQL/SQL Server)
+
+**🌐 HTTPS / proxy reverso (Caddy):**
+
+- `HTTPS_ENABLED=1` — liga o cookie `Secure` **e** o `ProxyFix`. Sem isso, atrás do Caddy o rate-limit de senha enxerga o IP do proxy (não do cliente) e um brute-force trancaria todos os usuários.
+- `DOMAIN=hub.seudominio.com.br` — domínio público com registro **A** apontando pro IP da EC2. O Caddy negocia o certificado Let's Encrypt sozinho.
+
+**⚙️ Agendamento (Celery + Redis):**
+
+- `USE_CELERY=1` — desliga o scheduler in-process; quem agenda a ingestão é o Celery Beat (containers `worker` + `beat` + `redis`).
+- `CELERY_BROKER_URL=redis://redis:6379/0`
+
+**🐞 Operação / debug:**
+
+- `DASH_DEBUG=false` — **nunca** `true` em prod (expõe tracebacks).
 - `LOG_LEVEL=INFO`
+
+**📡 GS Acionamento (dashboard ao vivo, `/dashboard`):**
+
+- `GS_BASE_URL` — **deixe no servidor de teste por enquanto** (`http://10.0.3.211:8000`). A API de dashboard ainda **não** está publicada no `gsacionamento.com` (todo `/api/` retorna 404). Quando ela subir em prod: trocar para `https://gsacionamento.com` (ou o host real da API) **e** gerar um `GS_ADMIN_TOKEN` novo contra produção — o atual é do servidor de teste e não vale lá.
+- `GS_ADMIN_TOKEN` — token de admin do GS. Sem ele, `/dashboard` mostra "configuração pendente" (não quebra o resto do Hub).
 
 Salve com `Ctrl+O`, `Enter`, `Ctrl+X`.
 
@@ -530,9 +551,17 @@ Demora ~5-8 min em t3.small (CPU limitada). Café.
 
 ### 8.4 — Subir
 
+Em produção use os **dois** arquivos de compose: o base + o overlay de prod
+(`docker-compose.prod.yml`), que adiciona o Caddy (80/443, HTTPS automático),
+tira a porta 8050 da exposição pública e liga `HTTPS_ENABLED=1`. Sem o overlay,
+sobe só a app na 8050 sem HTTPS — e o `DOMAIN`/`HTTPS_ENABLED` do `.env` não
+têm efeito.
+
 ```bash
-docker compose up -d
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 ```
+
+> Esse mesmo comando faz o build. Em t3.small demora ~5-8 min na 1ª vez.
 
 ### 8.5 — Verificar
 
