@@ -1385,5 +1385,8 @@ def _exportar_pdf(_n, placa, start, end, cidades, temp_status):
         figuras=figuras,
         kpis=_kpis(fdf),
         periodo=periodo,
+        # Gráficos densos (séries de muitos dias + subplots do comparativo)
+        # ficavam minúsculos no 2-up. 1 por linha = largura cheia, legível.
+        figuras_por_linha=1,
     )
     return dcc.send_bytes(pdf_bytes, filename="rastreadores.pdf")

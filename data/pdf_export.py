@@ -490,7 +490,11 @@ def gerar_pdf_dashboard(
     periodo: tuple[date, date] | None = None,
     filtros: list[tuple[str, str]] | None = None,
     n_registros: int | None = None,
+    figuras_por_linha: int = 2,
 ) -> bytes:
+    # figuras_por_linha: 2 (default) = grade compacta 2-up das operações em
+    # geral; 1 = um gráfico por linha em largura cheia, para painéis com
+    # gráficos densos (ex.: Rastreadores) que ficam ilegíveis no 2-up.
     buffer = BytesIO()
     doc = SimpleDocTemplate(
         buffer,
@@ -537,47 +541,80 @@ def gerar_pdf_dashboard(
         story.append(Spacer(1, 0.5 * cm))
         story.append(Paragraph("Dashboards", _estilo("h2")))
 
-        # 2-up: dois gráficos por linha (4 gráficos = 1 página em vez de
-        # 2). Cada célula = título + imagem 8.2cm × 5cm. Última linha com
-        # 1 só gráfico mantém a mesma largura (em vez de esticar e ficar
-        # desproporcional). Para 1 gráfico solo a célula B fica vazia.
-        col_w = 8.7 * cm  # 2 colunas + ~0.5cm gap horizontal cabem em 18cm
-        img_w = 8.2 * cm
-        img_h = 5.0 * cm
+        if figuras_por_linha <= 1:
+            # 1-up: um gráfico por linha em largura cheia. Para painéis com
+            # gráficos densos (muitas séries/dias, subplots) o 2-up deixa tudo
+            # minúsculo — aqui cada gráfico ocupa a largura útil inteira. Custa
+            # mais páginas, porém legível. Usado pela operação Rastreadores.
+            # Renderiza em 2:1 (1200×600) p/ casar com a proporção do espaço.
+            img_w = 17.0 * cm
+            img_h = 8.5 * cm
 
-        def _celula(titulo, fig):
-            return [
-                Paragraph(titulo, _estilo("h3")),
-                Image(_figure_to_image(fig, width=520, height=320), width=img_w, height=img_h),
-            ]
-
-        linhas = []
-        for i in range(0, len(figuras), 2):
-            titulo_a, fig_a = figuras[i]
-            cell_a = _celula(titulo_a, fig_a)
-            if i + 1 < len(figuras):
-                titulo_b, fig_b = figuras[i + 1]
-                cell_b = _celula(titulo_b, fig_b)
-            else:
-                cell_b = ""
-            linhas.append([cell_a, cell_b])
-
-        grid = Table(
-            linhas,
-            colWidths=[col_w, col_w],
-        )
-        grid.setStyle(
-            TableStyle(
-                [
-                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-                    ("TOPPADDING", (0, 0), (-1, -1), 0),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+            def _celula_full(titulo, fig):
+                return [
+                    Paragraph(titulo, _estilo("h3")),
+                    Image(_figure_to_image(fig, width=1200, height=600),
+                          width=img_w, height=img_h),
                 ]
+
+            grid = Table(
+                [[_celula_full(t, f)] for t, f in figuras],
+                colWidths=[18 * cm],
             )
-        )
-        story.append(grid)
+            grid.setStyle(
+                TableStyle(
+                    [
+                        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                        ("TOPPADDING", (0, 0), (-1, -1), 0),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 14),
+                    ]
+                )
+            )
+            story.append(grid)
+        else:
+            # 2-up: dois gráficos por linha (4 gráficos = 1 página em vez de
+            # 2). Cada célula = título + imagem 8.2cm × 5cm. Última linha com
+            # 1 só gráfico mantém a mesma largura (em vez de esticar e ficar
+            # desproporcional). Para 1 gráfico solo a célula B fica vazia.
+            col_w = 8.7 * cm  # 2 colunas + ~0.5cm gap horizontal cabem em 18cm
+            img_w = 8.2 * cm
+            img_h = 5.0 * cm
+
+            def _celula(titulo, fig):
+                return [
+                    Paragraph(titulo, _estilo("h3")),
+                    Image(_figure_to_image(fig, width=520, height=320), width=img_w, height=img_h),
+                ]
+
+            linhas = []
+            for i in range(0, len(figuras), 2):
+                titulo_a, fig_a = figuras[i]
+                cell_a = _celula(titulo_a, fig_a)
+                if i + 1 < len(figuras):
+                    titulo_b, fig_b = figuras[i + 1]
+                    cell_b = _celula(titulo_b, fig_b)
+                else:
+                    cell_b = ""
+                linhas.append([cell_a, cell_b])
+
+            grid = Table(
+                linhas,
+                colWidths=[col_w, col_w],
+            )
+            grid.setStyle(
+                TableStyle(
+                    [
+                        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                        ("TOPPADDING", (0, 0), (-1, -1), 0),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+                    ]
+                )
+            )
+            story.append(grid)
 
     FooterCanvas = _make_canvas_relatorio(dashboard, periodo, footer_meta)
     doc.build(
