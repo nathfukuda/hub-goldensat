@@ -5,6 +5,7 @@ import dash_bootstrap_components as dbc
 
 
 PRESETS: dict[str, str] = {
+    "tudo": "Todo o período",
     "7d": "Últimos 7 dias",
     "30d": "Últimos 30 dias",
     "90d": "Últimos 90 dias",
@@ -47,6 +48,12 @@ def get_date_range(preset: str, start_iso: str | None = None, end_iso: str | Non
 
     if preset == "custom" and start_iso and end_iso:
         return (date.fromisoformat(start_iso), date.fromisoformat(end_iso))
+
+    # "tudo": janela larga o suficiente pra cobrir todo o histórico — o
+    # filtro vira efetivamente um no-op (mostra todos os registros). Piso
+    # em 2000 cobre qualquer operação real sem depender de ler o dado aqui.
+    if preset == "tudo":
+        return (date(2000, 1, 1), hoje)
 
     if preset == "7d":
         return (hoje - timedelta(days=7), hoje)

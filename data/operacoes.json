@@ -17,28 +17,32 @@
         "tipo": "contagem",
         "coluna": "",
         "valor": "",
-        "icone": "bi-graph-up"
+        "icone": "bi-graph-up",
+        "cor": "#E30613"
       },
       {
         "label": "Placas afetadas",
         "tipo": "unicos",
         "coluna": "Número da placa",
         "valor": "",
-        "icone": "bi-graph-up"
+        "icone": "bi-graph-up",
+        "cor": "#495057"
       },
       {
         "label": "Tipos de alarme",
         "tipo": "unicos",
         "coluna": "Tipo de alarme",
         "valor": "",
-        "icone": "bi-graph-up"
+        "icone": "bi-graph-up",
+        "cor": "#E30613"
       },
       {
         "label": "Último alarme",
         "tipo": "maximo",
         "coluna": "Hora de início",
         "valor": "",
-        "icone": "bi-graph-up"
+        "icone": "bi-graph-up",
+        "cor": "#495057"
       }
     ],
     "graficos": [
@@ -175,28 +179,6 @@
     "tv_rotacao_segundos": null
   },
   {
-    "id": "parada-segura",
-    "titulo": "Parada Segura",
-    "descricao": "",
-    "categoria": "Outros",
-    "url": "/dashboards/parada-segura",
-    "kpis": [],
-    "status": "inativo",
-    "url_externo": null,
-    "cor": "#F5C518",
-    "logo": null,
-    "aba": null,
-    "metricas": [],
-    "graficos": [],
-    "graficos_visiveis": [],
-    "token": "9b359250af0144438206c9558fb76180",
-    "senha_hash": "$2b$12$.1/qbiHr7ux6a778eSIWkO8NkcoFtfxr2KzgX6XBUvcqQhtETX0QW",
-    "acesso_ativo": true,
-    "grupo": null,
-    "tv_por_pagina": null,
-    "tv_rotacao_segundos": null
-  },
-  {
     "id": "rastreadores",
     "titulo": "Grupo Mateus - Rastreadores",
     "descricao": "Acompanhamento operacional da frota por: posição, temperatura e bateria dos rastreadores, com alertas de frio e calor.",
@@ -294,42 +276,48 @@
         "tipo": "contagem",
         "coluna": "",
         "valor": "",
-        "icone": "bi-building"
+        "icone": "bi-building",
+        "cor": "#0080F0"
       },
       {
         "label": "Total de viagens",
         "tipo": "soma",
         "coluna": "total_viagens",
         "valor": "",
-        "icone": "bi-signpost-2"
+        "icone": "bi-signpost-2",
+        "cor": "#495057"
       },
       {
         "label": "Motoristas",
         "tipo": "soma",
         "coluna": "total_motoristas",
         "valor": "",
-        "icone": "bi-people"
+        "icone": "bi-people",
+        "cor": "#0080F0"
       },
       {
         "label": "KM rodados",
         "tipo": "soma",
         "coluna": "km_totais",
         "valor": "",
-        "icone": "bi-speedometer2"
+        "icone": "bi-speedometer2",
+        "cor": "#495057"
       },
       {
         "label": "Score médio",
         "tipo": "media",
         "coluna": "score_medio",
         "valor": "",
-        "icone": "bi-star-fill"
+        "icone": "bi-star-fill",
+        "cor": "#0080F0"
       },
       {
         "label": "Eventos de risco",
         "tipo": "soma",
         "coluna": "total_eventos_risco",
         "valor": "",
-        "icone": "bi-exclamation-triangle"
+        "icone": "bi-exclamation-triangle",
+        "cor": "#495057"
       }
     ],
     "graficos": [
@@ -340,7 +328,8 @@
         "rotulo": "nome_fantasia",
         "coluna": "total_viagens",
         "top": 10,
-        "descricao": "Empresas com mais viagens no período."
+        "descricao": "Empresas com mais viagens no período.",
+        "orientacao": "h"
       },
       {
         "id": "g2",
@@ -349,7 +338,8 @@
         "rotulo": "nome_fantasia",
         "coluna": "km_totais",
         "top": 10,
-        "descricao": "Empresas com maior quilometragem."
+        "descricao": "Empresas com maior quilometragem.",
+        "orientacao": "h"
       },
       {
         "id": "g3",
@@ -373,7 +363,8 @@
             "label": "Sonolência"
           }
         ],
-        "descricao": "Total de eventos por estado comportamental detectado."
+        "descricao": "Total de eventos por estado comportamental detectado.",
+        "orientacao": "h"
       },
       {
         "id": "g4",
@@ -397,7 +388,8 @@
             "label": "Tristeza"
           }
         ],
-        "descricao": "Total de eventos por emoção detectada."
+        "descricao": "Total de eventos por emoção detectada.",
+        "orientacao": "h"
       },
       {
         "id": "g5",
@@ -461,10 +453,10 @@
       "g6"
     ],
     "token": "99e1a3c6d25041b096bd3d1f0bf54f69",
-    "senha_hash": "$2b$12$6lTgbpMC1BguLcWBJiKl5u2z7ZRBheNkZ0YJjtzCE3H/CS9Q1aCPK",
+    "senha_hash": "$2b$12$Lz0fFqcQgSKiH85tedcvf.rNHDwnhoHNhLehsU/Qv6Yb.wk9zjJna",
     "acesso_ativo": true,
     "grupo": "waker",
-    "tv_por_pagina": 3,
+    "tv_por_pagina": null,
     "tv_rotacao_segundos": 15
   },
   {
@@ -485,35 +477,40 @@
         "tipo": "contagem",
         "coluna": "",
         "valor": "",
-        "icone": "bi-person-badge"
+        "icone": "bi-person-badge",
+        "cor": "#0080F0"
       },
       {
         "label": "Score médio",
         "tipo": "media",
         "coluna": "score_medio",
         "valor": "",
-        "icone": "bi-star-fill"
+        "icone": "bi-star-fill",
+        "cor": "#495057"
       },
       {
         "label": "Total de viagens",
         "tipo": "soma",
         "coluna": "total_viagens",
         "valor": "",
-        "icone": "bi-signpost-2"
+        "icone": "bi-signpost-2",
+        "cor": "#0080F0"
       },
       {
         "label": "KM rodados",
         "tipo": "soma",
         "coluna": "km_totais",
         "valor": "",
-        "icone": "bi-speedometer2"
+        "icone": "bi-speedometer2",
+        "cor": "#495057"
       },
       {
         "label": "Eventos de risco",
         "tipo": "soma",
         "coluna": "total_eventos_risco",
         "valor": "",
-        "icone": "bi-exclamation-triangle"
+        "icone": "bi-exclamation-triangle",
+        "cor": "#0080F0"
       }
     ],
     "graficos": [
@@ -524,7 +521,8 @@
         "rotulo": "motorista_nome",
         "coluna": "total_eventos_risco",
         "top": 10,
-        "descricao": "Motoristas com mais eventos de risco."
+        "descricao": "Motoristas com mais eventos de risco.",
+        "orientacao": "h"
       },
       {
         "id": "g2",
@@ -533,7 +531,8 @@
         "rotulo": "motorista_nome",
         "coluna": "total_viagens",
         "top": 10,
-        "descricao": "Motoristas mais ativos."
+        "descricao": "Motoristas mais ativos.",
+        "orientacao": "h"
       },
       {
         "id": "g3",
@@ -542,7 +541,8 @@
         "rotulo": "motorista_nome",
         "coluna": "km_totais",
         "top": 10,
-        "descricao": "Motoristas com maior quilometragem."
+        "descricao": "Motoristas com maior quilometragem.",
+        "orientacao": "h"
       },
       {
         "id": "g4",
@@ -566,7 +566,8 @@
             "label": "Sonolência"
           }
         ],
-        "descricao": "Total de eventos por comportamento (todos os motoristas)."
+        "descricao": "Total de eventos por comportamento (todos os motoristas).",
+        "orientacao": "h"
       }
     ],
     "graficos_visiveis": [
@@ -600,21 +601,24 @@
         "tipo": "media",
         "coluna": "atencao_media",
         "valor": "",
-        "icone": "bi-eye"
+        "icone": "bi-eye",
+        "cor": "#0080F0"
       },
       {
         "label": "Atenção mínima (%)",
         "tipo": "media",
         "coluna": "atencao_minima",
         "valor": "",
-        "icone": "bi-eye-slash"
+        "icone": "bi-eye-slash",
+        "cor": "#495057"
       },
       {
         "label": "Hora mais crítica",
         "tipo": "texto",
         "coluna": "hora_critica_label",
         "valor": "",
-        "icone": "bi-clock-history"
+        "icone": "bi-clock-history",
+        "cor": "#0080F0"
       }
     ],
     "graficos": [
@@ -654,28 +658,32 @@
         "tipo": "media",
         "coluna": "score_medio",
         "valor": "",
-        "icone": "bi-star-fill"
+        "icone": "bi-star-fill",
+        "cor": "#0080F0"
       },
       {
         "label": "Viagens",
         "tipo": "soma",
         "coluna": "total_viagens",
         "valor": "",
-        "icone": "bi-signpost-2"
+        "icone": "bi-signpost-2",
+        "cor": "#495057"
       },
       {
         "label": "KM rodados",
         "tipo": "soma",
         "coluna": "km_totais",
         "valor": "",
-        "icone": "bi-speedometer2"
+        "icone": "bi-speedometer2",
+        "cor": "#0080F0"
       },
       {
         "label": "Eventos de risco",
         "tipo": "soma",
         "coluna": "total_eventos_risco",
         "valor": "",
-        "icone": "bi-exclamation-triangle"
+        "icone": "bi-exclamation-triangle",
+        "cor": "#495057"
       }
     ],
     "graficos": [
@@ -701,7 +709,8 @@
             "label": "Sonolência"
           }
         ],
-        "descricao": "Eventos por comportamento do motorista selecionado."
+        "descricao": "Eventos por comportamento do motorista selecionado.",
+        "orientacao": "h"
       },
       {
         "id": "g2",
@@ -725,7 +734,8 @@
             "label": "Tristeza"
           }
         ],
-        "descricao": "Eventos por emoção do motorista selecionado."
+        "descricao": "Eventos por emoção do motorista selecionado.",
+        "orientacao": "h"
       },
       {
         "id": "g3",
@@ -794,28 +804,32 @@
         "tipo": "contagem",
         "coluna": "",
         "valor": "",
-        "icone": "bi-card-list"
+        "icone": "bi-card-list",
+        "cor": "#0080F0"
       },
       {
         "label": "Obstruções de câmera",
         "tipo": "contagem_cond",
         "coluna": "behavior",
         "valor": "OBSTRUCAO",
-        "icone": "bi-camera-video-off"
+        "icone": "bi-camera-video-off",
+        "cor": "#495057"
       },
       {
         "label": "Sonolência",
         "tipo": "contagem_cond",
         "coluna": "behavior",
         "valor": "SONOLENCIA",
-        "icone": "bi-moon"
+        "icone": "bi-moon",
+        "cor": "#0080F0"
       },
       {
         "label": "Distração",
         "tipo": "contagem_cond",
         "coluna": "behavior",
         "valor": "DISTRACAO",
-        "icone": "bi-eye-slash"
+        "icone": "bi-eye-slash",
+        "cor": "#495057"
       }
     ],
     "graficos": [
@@ -927,6 +941,181 @@
     "graficos": [],
     "graficos_visiveis": [],
     "token": "5c642942acaa493d964118ba97658358",
+    "senha_hash": null,
+    "acesso_ativo": false,
+    "grupo": null,
+    "tv_por_pagina": null,
+    "tv_rotacao_segundos": null
+  },
+  {
+    "id": "parada-segura",
+    "titulo": "Parada Segura",
+    "descricao": "Acompanhamento das paradas e check-lists de viagem da Parada Segura.",
+    "categoria": "Operacional",
+    "url": "/dashboards/parada-segura",
+    "kpis": [],
+    "status": "ativo",
+    "url_externo": null,
+    "cor": "#E0B030",
+    "logo": "/assets/logos/parada-segura.png",
+    "aba": null,
+    "metricas": [
+      {
+        "label": "Dias de operacao",
+        "tipo": "dias_distintos",
+        "coluna": "Data/Hora",
+        "valor": "",
+        "icone": "bi-calendar-week",
+        "cor": "#E0B030"
+      },
+      {
+        "label": "Veiculos assegurados",
+        "tipo": "contagem",
+        "coluna": "",
+        "valor": "",
+        "icone": "bi-truck",
+        "cor": "#6C757D"
+      },
+      {
+        "label": "Transportadores assegurados",
+        "tipo": "unicos",
+        "coluna": "Transportador",
+        "valor": "",
+        "icone": "bi-people",
+        "cor": "#E0B030"
+      },
+      {
+        "label": "Motoristas atendidos",
+        "tipo": "unicos",
+        "coluna": "Motorista",
+        "valor": "",
+        "icone": "bi-person-badge",
+        "cor": "#6C757D"
+      },
+      {
+        "label": "Taxa de conformidade",
+        "tipo": "percentual",
+        "coluna": "Inconformidade",
+        "valor": "NÃO",
+        "icone": "bi-shield-check",
+        "cor": "#2F9E44",
+        "semaforo": {
+          "bom": 90,
+          "medio": 80
+        }
+      },
+      {
+        "label": "Pontualidade na saida",
+        "tipo": "percentual",
+        "coluna": "Pontualidade",
+        "valor": "No prazo",
+        "icone": "bi-clock-history",
+        "cor": "#2F9E44",
+        "semaforo": {
+          "bom": 90,
+          "medio": 75
+        }
+      },
+      {
+        "label": "Aderencia ao projeto",
+        "tipo": "percentual",
+        "coluna": "Ciente do projeto",
+        "valor": "SIM",
+        "icone": "bi-clipboard-check",
+        "cor": "#2F9E44",
+        "semaforo": {
+          "bom": 95,
+          "medio": 85
+        }
+      },
+      {
+        "label": "Iscas inseridas",
+        "tipo": "nao_nulo",
+        "coluna": "Isca (rastreador)",
+        "valor": "",
+        "icone": "bi-broadcast",
+        "cor": "#E0B030"
+      }
+    ],
+    "graficos": [
+      {
+        "id": "g1",
+        "titulo": "Controle mensal",
+        "kind": "serie_mensal",
+        "coluna": "Data/Hora",
+        "top": 10
+      },
+      {
+        "id": "g2",
+        "titulo": "Controle semanal",
+        "kind": "dias_semana",
+        "coluna": "Data/Hora",
+        "top": 10
+      },
+      {
+        "id": "g3",
+        "titulo": "Fluxo de parada por horario",
+        "kind": "serie_horaria",
+        "coluna": "Data/Hora",
+        "top": 10
+      },
+      {
+        "id": "g4",
+        "titulo": "Transportadores",
+        "kind": "distribuicao",
+        "coluna": "Transportador",
+        "top": 12,
+        "orientacao": "h"
+      },
+      {
+        "id": "g5",
+        "titulo": "Tipo de parada",
+        "kind": "distribuicao",
+        "coluna": "Tipo de parada",
+        "top": 10,
+        "orientacao": "h"
+      },
+      {
+        "id": "g6",
+        "titulo": "Periodo de parada",
+        "kind": "periodo_dia",
+        "coluna": "Data/Hora",
+        "top": 10
+      },
+      {
+        "id": "g7",
+        "titulo": "Divisao de parada por postos",
+        "kind": "distribuicao",
+        "coluna": "Posto",
+        "top": 12,
+        "orientacao": "h",
+        "excluir": [
+          "Outro/Nao informado"
+        ]
+      },
+      {
+        "id": "g8",
+        "titulo": "Inconformidades por tipo",
+        "kind": "distribuicao",
+        "coluna": "Inconformidade",
+        "top": 10,
+        "orientacao": "h",
+        "excluir": [
+          "NÃO"
+        ]
+      }
+    ],
+    "graficos_visiveis": [
+      "g1",
+      "g2",
+      "g3",
+      "g4",
+      "g5",
+      "g6",
+      "g7",
+      "g8"
+    ],
+    "token": "ecfcde7883734d6d8fcc017cfdc3264b",
     "senha_hash": null,
     "acesso_ativo": false,
     "grupo": null,

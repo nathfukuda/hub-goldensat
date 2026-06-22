@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200">
+<defs>
+ <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0%" stop-color="#242424"/><stop offset="60%" stop-color="#181818"/><stop offset="100%" stop-color="#0b0b0b"/></radialGradient>
+ <radialGradient id="globe" cx="38%" cy="30%" r="78%"><stop offset="0%" stop-color="#ffe6a6"/><stop offset="40%" stop-color="#f2bd53"/><stop offset="74%" stop-color="#c8861f"/><stop offset="100%" stop-color="#5e3b10"/></radialGradient>
+ <linearGradient id="shL" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe9a0"/><stop offset="100%" stop-color="#edc257"/></linearGradient>
+ <linearGradient id="shR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f7c734"/><stop offset="100%" stop-color="#c4870f"/></linearGradient>
+ <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8c133"/><stop offset="100%" stop-color="#d4941b"/></linearGradient>
+ <clipPath id="gc"><circle cx="800" cy="470" r="330"/></clipPath>
+</defs>
+<rect width="1600" height="1200" fill="url(#bg)"/>
+
+<!-- globo -->
+<circle cx="800" cy="470" r="330" fill="url(#globe)"/>
+<g clip-path="url(#gc)"><path d="M550,320 q44,-26 92,-6 q18,40 -22,66 q-52,18 -82,-12 z" fill="#7a531c" opacity=".55"/><path d="M896,310 q72,-8 110,40 q8,58 -52,76 q-78,-12 -86,-70 z" fill="#6e4a18" opacity=".5"/><ellipse cx="800" cy="470" rx="140" ry="324" fill="none" stroke="#caa24a" stroke-width="2" opacity=".25"/>
+<ellipse cx="800" cy="470" rx="250" ry="324" fill="none" stroke="#caa24a" stroke-width="2" opacity=".25"/>
+<ellipse cx="800" cy="290" rx="277" ry="14" fill="none" stroke="#caa24a" stroke-width="2" opacity=".2"/>
+<ellipse cx="800" cy="380" rx="317" ry="14" fill="none" stroke="#caa24a" stroke-width="2" opacity=".2"/>
+<ellipse cx="800" cy="470" rx="330" ry="14" fill="none" stroke="#caa24a" stroke-width="2" opacity=".2"/>
+<ellipse cx="800" cy="560" rx="317" ry="14" fill="none" stroke="#caa24a" stroke-width="2" opacity=".2"/>
+<ellipse cx="800" cy="650" rx="277" ry="14" fill="none" stroke="#caa24a" stroke-width="2" opacity=".2"/><ellipse cx="710" cy="350" rx="150" ry="100" fill="#fff4d6" opacity=".14"/></g>
+<circle cx="800" cy="470" r="330" fill="none" stroke="#3a2509" stroke-width="5"/>
+
+<!-- asas (atras do escudo) -->
+<path d="M848,300 L1172,290 L1110,450 L840,426 Z" fill="#141414"/>
+<path d="M860,330 L1160,304 L1160,334 L860,366 Z" fill="url(#wing)" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+<path d="M860,364 L1146,356 L1146,386 L860,400 Z" fill="url(#wing)" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+<path d="M860,400 L1110,408 L1110,436 L860,434 Z" fill="url(#wing)" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+<path d="M752,300 L428,290 L490,450 L760,426 Z" fill="#141414"/>
+<path d="M740,330 L440,304 L440,334 L740,366 Z" fill="url(#wing)" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+<path d="M740,364 L454,356 L454,386 L740,400 Z" fill="url(#wing)" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+<path d="M740,400 L490,408 L490,436 L740,434 Z" fill="url(#wing)" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+
+<!-- escudo dois tons -->
+<path d="M800,250 L784,232 L595,232 Q562,232 562,256 Q595,590 800,736 Z" fill="url(#shL)"/>
+<path d="M800,250 L816,232 L1005,232 Q1038,232 1038,256 Q1005,590 800,736 Z" fill="url(#shR)"/>
+<line x1="800" y1="250" x2="800" y2="736" stroke="#b6841d" stroke-width="3" opacity=".7"/>
+<path d="M784,232 L595,232 Q562,232 562,256 Q595,590 800,736 Q1005,590 1038,256 Q1038,232 1005,232 L816,232 L800,250 Z" fill="none" stroke="#141414" stroke-width="9" stroke-linejoin="round"/>
+<path d="M784,232 L595,232 Q562,232 562,256 Q595,590 800,736 Q1005,590 1038,256 Q1038,232 1005,232 L816,232 L800,250 Z" fill="none" stroke="#ffe9b0" stroke-width="2" opacity=".5"/>
+
+<!-- aguia limpa (Golden) -->
+<path d="M795.8,264.0 L760.9,274.6 L733.4,302.1 L672.0,523.2 L657.2,537.0 L681.5,578.2 L703.7,581.4 L716.4,626.9 L739.7,631.1 L750.3,663.9 L800.0,702.0 L850.8,661.8 L861.4,630.0 L883.6,625.8 L896.3,579.3 L918.5,576.1 L942.8,532.7 L928.0,523.2 L865.6,301.0 L837.0,273.5 Z " fill="#0c0c0c"/>
+<path d="M797.9,374.0 L791.5,379.3 L779.9,395.2 L772.5,394.1 L772.5,398.4 L787.3,419.5 L797.9,440.7 L802.1,440.7 L808.5,426.9 L818.0,411.0 L828.6,397.3 L828.6,393.1 L824.3,393.1 L820.1,395.2 L811.6,383.5 L802.1,374.0 Z " fill="#ffc23a"/><path d="M743.9,338.1 L745.0,349.7 L751.3,363.5 L761.9,374.0 L773.5,380.4 L779.9,380.4 L789.4,368.7 L800.0,361.3 L805.3,364.5 L820.1,381.4 L824.3,381.4 L838.1,374.0 L846.6,365.6 L855.0,348.6 L855.0,338.1 L850.8,338.1 L812.7,361.3 L802.1,355.0 L797.9,355.0 L787.3,361.3 L752.4,340.2 Z " fill="#ffc23a"/>
+
+<!-- wordmark -->
+<text x="306.5" y="905" text-anchor="start" font-family="DejaVu Sans" font-weight="bold" font-size="104" fill="#f6f1e7">PARADA</text>
+<text x="817.2" y="905" text-anchor="start" font-family="DejaVu Sans" font-weight="bold" font-size="104" fill="#f0b73e">SEGURA</text>
+<rect x="306.5" y="938" width="987.1" height="4" fill="#f0b73e" opacity=".85"/>
+<text x="800" y="996" text-anchor="middle" font-family="DejaVu Serif" font-style="italic" font-size="37" fill="#d9bf96">"Comprometimento, confiança a cada parada"</text>
+</svg>

@@ -9,5 +9,16 @@
     "tabela_destino": "api_dahs_JSL",
     "dias_backfill": 3,
     "criado_em": "2026-05-26T11:29:19"
+  },
+  {
+    "nome": "parada_segura",
+    "dashboard_id": "parada-segura",
+    "url_externo": "https://gsparadaweb.com.br/api/paradasegura/",
+    "url_template": "https://gsparadaweb.com.br/api/paradasegura/",
+    "headers": "",
+    "chave_unica": "id",
+    "tabela_destino": "api_parada_segura",
+    "dias_backfill": 1,
+    "criado_em": "2026-06-17T00:00:00"
   }
 ]

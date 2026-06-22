@@ -1,7 +1,7 @@
 """Scheduler em background pra ingestão periódica das APIs.
 
 Roda em thread daemon iniciada por app.py. Faz o 1º ciclo logo após o
-startup (5s de delay, pra não atrasar o boot) e depois a cada 3h. Cada
+startup (5s de delay, pra não atrasar o boot) e depois a cada 1h30. Cada
 ciclo chama ingest_api.ingerir_todas(), que isola falhas por config.
 
 Decisões:
@@ -23,7 +23,7 @@ from data import ingest_api, ingest_waker, ingestao_saude
 
 logger = logging.getLogger(__name__)
 
-_INTERVALO_SEG = 3 * 60 * 60   # 3 horas
+_INTERVALO_SEG = 90 * 60       # 1h30
 _DELAY_INICIAL_SEG = 5         # primeiro tick logo após o startup
 
 _thread: threading.Thread | None = None

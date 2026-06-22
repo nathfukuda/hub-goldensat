@@ -22,6 +22,7 @@ Cada operação reúne: **KPIs** (cartões de número no topo), **gráficos**,
 **filtros** (período, dia da semana, recortes), um **modo Visualização/TV** para
 telão, e **exportação** em Excel e PDF respeitando o filtro ativo.
 
+
 ---
 
 ## 2. Stack tecnológica
@@ -67,7 +68,8 @@ Hub/
 | `dashboard.py` | Rota dinâmica `/dashboards/<id>` — atende operações **declarativas** (sem página própria). |
 | `jsl.py`, `tags.py`, `rastreadores.py`, `jamef.py` | Operações de **código** (página dedicada). |
 | `waker_individual.py` | Shim de rota da "Waker · Análise Individual". |
-| `infinity.py`, `parada_segura.py` | Operações genéricas (placeholders, inativas). |
+| `parada_segura.py` | Operação **declarativa custom** (`custom=True`) — KPIs/gráficos no `operacoes.json`; fonte API (ingestão). |
+| `infinity.py` | Operação genérica (placeholder, inativa). |
 | `acesso.py` | Tela de acesso do cliente — `/acesso/<token>` (senha + expiração). |
 | `login.py` | Login interno (admin + funcionário) — `/login`. |
 | `admin_dados.py` | Cadastro de **fontes de dados** (upload de planilha / conexão de banco / API). |
@@ -279,7 +281,8 @@ Para operações alimentadas por API (não por planilha):
 | **Rastreadores** | código | Excel multi-aba | Temperatura/posição/bateria da frota; alertas de frio/calor. |
 | **Waker** (+ Motoristas, Horários, Análise Individual, Eventos) | declarativa, **grupo** | API Waker (snapshot PostgREST) | Telemetria/comportamento de motoristas. |
 | **Jamef** | código | Excel | Missões logísticas; drill-down estado→zona, mapa por estado. |
-| **Infinity**, **Parada Segura** | genéricas | — | Inativas (placeholders). |
+| **Parada Segura** | declarativa custom | API (ingestão) | Paradas/check-lists de viagem; KPIs/gráficos declarativos. |
+| **Infinity** | genérica | — | Inativa (placeholder). |
 
 ---
 

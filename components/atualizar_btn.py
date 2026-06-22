@@ -1,5 +1,31 @@
-from dash import dcc, html
+from dash import Output, dcc, html
 import dash_bootstrap_components as dbc
+
+
+def _children_padrao(label: str):
+    return [html.I(className="bi bi-arrow-clockwise me-1"), label]
+
+
+_LOADING_CHILDREN = [
+    dbc.Spinner(size="sm", spinner_class_name="me-1"),
+    "Atualizando...",
+]
+
+
+def running_atualizar(id_prefix: str, label: str = "Atualizar"):
+    """Config `running=[...]` pro callback de atualização que faz ingestão sob
+    demanda (chama a API): desabilita o botão e troca pra spinner +
+    "Atualizando..." enquanto a busca está em curso (~segundos), revertendo ao
+    terminar. Só faz sentido quando o callback realmente vai à fonte; refresh
+    instantâneo (só cache) não precisa."""
+    return [
+        (Output(f"{id_prefix}-btn", "disabled"), True, False),
+        (
+            Output(f"{id_prefix}-btn", "children"),
+            _LOADING_CHILDREN,
+            _children_padrao(label),
+        ),
+    ]
 
 
 def BotaoAtualizar(id_prefix: str, label: str = "Atualizar"):

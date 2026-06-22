@@ -89,5 +89,18 @@
     "database": "data/raw/api_data.db",
     "query": "SELECT * FROM \"waker_eventos\"",
     "criado_em": "2026-06-03T12:20:55"
+  },
+  {
+    "nome": "api_parada_segura",
+    "dashboard_id": "parada-segura",
+    "url_externo": "https://gsparadaweb.com.br/api/paradasegura/",
+    "tipo": "sqlite",
+    "host": "",
+    "porta": "",
+    "usuario": "",
+    "senha": "",
+    "database": "data/raw/api_data.db",
+    "query": "SELECT id AS \"ID\", strftime('%d/%m/%Y %H:%M', data_criacao, '-3 hours') AS \"Data/Hora\", CASE CAST(tipo_posto AS TEXT) WHEN '1' THEN 'Posto Serra - Santa Rita/SP' WHEN '2' THEN 'Posto Buritizinho - Sao Joaquim da Barra/SP' WHEN '3' THEN 'Posto Brasileirao - Araguari/MG' WHEN '4' THEN 'Posto Trevao - Monte Alegre/MG' WHEN '6' THEN 'Posto Capixabom - Santa Adelia/SP' WHEN '5' THEN 'Posto JN - Tanabi/SP' WHEN '7' THEN 'Posto Graal Rubi - Sao Carlos/SP' ELSE 'Outro/Nao informado' END AS \"Posto\", nome_do_pa AS \"Ponto de apoio\", embarcador AS \"Embarcador\", transportador AS \"Transportador\", nome_motorista AS \"Motorista\", placa_cavalo AS \"Placa cavalo\", placa_carreta AS \"Placa carreta\", tipo_parada AS \"Tipo de parada\", status AS \"Status\", inconformidade AS \"Inconformidade\", ciente_do_projeto AS \"Ciente do projeto\", id_rastreador AS \"Isca (rastreador)\", id_cadeado AS \"Cadeado\", previsao_de_saida AS \"Previsao de saida\", Horario_de_saida AS \"Horario de saida\", CASE WHEN previsao_de_saida GLOB '[0-9][0-9]:[0-9][0-9]' AND Horario_de_saida GLOB '[0-9][0-9]:[0-9][0-9]' THEN CASE WHEN ABS((CAST(substr(Horario_de_saida,1,2) AS INTEGER)*60+CAST(substr(Horario_de_saida,4,2) AS INTEGER))-(CAST(substr(previsao_de_saida,1,2) AS INTEGER)*60+CAST(substr(previsao_de_saida,4,2) AS INTEGER)))<=15 THEN 'No prazo' ELSE 'Fora do prazo' END ELSE NULL END AS \"Pontualidade\" FROM \"api_parada_segura\" ORDER BY data_criacao DESC",
+    "criado_em": "2026-06-17T00:00:00"
   }
 ]
