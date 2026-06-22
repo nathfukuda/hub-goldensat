@@ -62,20 +62,22 @@ DASHBOARD_ID = "jamef"
 # trocar de estado.
 ESTADO_TODOS = "__todos__"
 
-# Paleta — vermelho Jamef (cor da logo da operação) + acentos por métrica
-# (KM azul, Horas verde, extras roxo/laranja). Antes a primária era um
-# laranja (#EE7203) que não vinha da marca; agora segue a logo (#D02030).
+# Paleta = cores da LOGO Jamef: vermelho (símbolo "JJ" / "É JÁ!") + grafite
+# (wordmark "jamef"). Sem multicolor: métricas PRINCIPAIS (KM, Horas) em
+# vermelho; EXTRAS (KM/Horas extras) em grafite. Os nomes antigos (COR_AZUL
+# etc.) viram aliases dentro dessa paleta, pra não mexer nos usos.
 COR_JAMEF = "#D02030"
 COR_JAMEF_FRACA = "#F4CDD2"
-COR_AZUL = "#1971C2"
-COR_AZUL_FRACA = "#BBD6EF"
-COR_VERDE = "#2F9E44"
-COR_VERDE_FRACA = "#C2E3CB"
-# Extras — mesmas cores dos KPIs "KM Extras" (roxo) e "Horas Extras" (laranja).
-COR_ROXO = "#9C36B5"
-COR_ROXO_FRACA = "#E2C2EC"
-COR_LARANJA = "#E8590C"
-COR_LARANJA_FRACA = "#F8D2BC"
+COR_GRAFITE = "#2B2B2B"
+COR_GRAFITE_FRACA = "#CED4DA"
+COR_AZUL = COR_JAMEF              # KM → vermelho
+COR_AZUL_FRACA = COR_JAMEF_FRACA
+COR_VERDE = COR_JAMEF            # Horas → vermelho
+COR_VERDE_FRACA = COR_JAMEF_FRACA
+COR_ROXO = COR_GRAFITE          # KM Extras → grafite
+COR_ROXO_FRACA = COR_GRAFITE_FRACA
+COR_LARANJA = COR_GRAFITE       # Horas Extras → grafite
+COR_LARANJA_FRACA = COR_GRAFITE_FRACA
 COR_CINZA = "#ADB5BD"
 _FONT = (
     "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, "
@@ -151,9 +153,9 @@ def _kpis(df: pd.DataFrame) -> list[KPI]:
         KPI(label="Total de Horas", valor=_fmt(_num(df["horas"]).sum(), " h"),
             icone="bi-clock-history", cor=COR_VERDE),
         KPI(label="Horas Extras", valor=_fmt(_num(df["horas_extras"]).sum(), " h"),
-            icone="bi-hourglass-split", cor="#E8590C"),
+            icone="bi-hourglass-split", cor=COR_LARANJA),
         KPI(label="KM Extras", valor=_fmt(_num(df["km_extras"]).sum(), " km"),
-            icone="bi-plus-circle", cor="#9C36B5"),
+            icone="bi-plus-circle", cor=COR_ROXO),
     ]
 
 
@@ -182,16 +184,24 @@ def _layout(fig: go.Figure, altura: int, *, horizontal: bool = False) -> go.Figu
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
         font=dict(family=_FONT, size=12, color="#212529"),
-        hoverlabel=dict(bordercolor=_AXIS),
+        # Tooltip com a cara da marca (fundo branco + borda no vermelho Jamef).
+        hoverlabel=dict(
+            bgcolor="white",
+            bordercolor=COR_JAMEF,
+            font=dict(family=_FONT, size=12, color="#212529"),
+        ),
         showlegend=False,
     )
+    # Barras arredondadas (só cornerradius, mantém a cor) — mesmo polimento das
+    # operações da factory.
+    fig.update_traces(marker_cornerradius=5, selector=dict(type="bar"))
     if horizontal:
         fig.update_yaxes(showgrid=False, automargin=True)
-        fig.update_xaxes(showgrid=True, gridcolor=_GRID, zeroline=False)
+        fig.update_xaxes(showgrid=True, gridcolor=_GRID, griddash="dot", zeroline=False)
     else:
         fig.update_xaxes(showgrid=False, showline=True, linecolor=_AXIS,
                          ticks="outside", tickcolor=_AXIS)
-        fig.update_yaxes(showgrid=True, gridcolor=_GRID, zeroline=False)
+        fig.update_yaxes(showgrid=True, gridcolor=_GRID, griddash="dot", zeroline=False)
     return fig
 
 
@@ -472,8 +482,18 @@ def _card(titulo: str, legenda: str, graph, *, lg: int = 6) -> dbc.Col:
     )
 
 
-def _view_dashboards(base, foco, estado, agrupar=AGRUPAR_PADRAO):
+def _view_dashboards(base, foco, estado, agrupar=AGRUPAR_PADRAO, selecionados=None):
+    """Aba Dashboards. `selecionados` (ids do seletor 'Gráficos exibidos'):
+    vazio = todos; com seleção = só os escolhidos VISÍVEIS. Os demais ficam no
+    DOM, ESCONDIDOS — o `_aplicar` atualiza a figura de TODOS os gids no lugar,
+    então eles precisam existir (senão o Output quebraria)."""
     defs = _figuras(base, foco, estado, agrupar)
+    ocultos = []
+    if selecionados:
+        visiveis = [d for d in defs if d[0] in selecionados]
+        if visiveis:
+            ocultos = [d for d in defs if d[0] not in selecionados]
+            defs = visiveis
     # g3 (zonas, barras horizontais) e o mapa ganham largura total — ficam
     # mais legíveis. Os demais em 2 colunas (lg=6).
     cards = []
@@ -485,7 +505,16 @@ def _view_dashboards(base, foco, estado, agrupar=AGRUPAR_PADRAO):
             altura=420 if eh_mapa else 340, scroll=eh_mapa,
         )
         cards.append(_card(titulo, legenda, graph, lg=lg))
-    return html.Div(dbc.Row(cards, className="g-3"))
+    corpo = [dbc.Row(cards, className="g-3")]
+    if ocultos:
+        corpo.append(
+            html.Div(
+                [_graph(fig, f"{PREFIX}-{gid}", altura=300, scroll=(gid == MAPA_GID))
+                 for gid, _t, _l, fig in ocultos],
+                style={"display": "none"},
+            )
+        )
+    return html.Div(corpo)
 
 
 def _tv_card(titulo, fig, gid, *, md: int = 4):
@@ -502,15 +531,32 @@ def _tv_card(titulo, fig, gid, *, md: int = 4):
     )
 
 
-def _tv_view(base, foco, estado, kpis, agrupar=AGRUPAR_PADRAO):
+def _catalogo_tv():
+    """(label, id) de todos os gráficos selecionáveis na Visualização."""
+    return [(tit, gid) for gid, tit, _leg, _fn in _GRAFICOS]
+
+
+def _tv_view(base, foco, estado, kpis, agrupar=AGRUPAR_PADRAO, selecionados=None):
     """Visualização (modo TV, 1920x1080): KPIs fixos no topo + os gráficos
     numa grade 2×2 (md=6, 2 colunas). Acima de TV_POR_PAGINA gráficos, quebra
     em telas navegáveis/rotativas (assets/tv_paginacao.js): cada .tv-page é
     uma fatia; o JS alterna e gira sozinho lendo data-tv-rotate-secs.
     --tv-grade-rows (teto de cards/2) dimensiona a altura de cada gráfico
     pela viewport — 2 linhas por tela = landscape confortável. `justify=center`
-    centraliza a última linha quando ímpar (1 card sozinho), sem buraco."""
+    centraliza a última linha quando ímpar (1 card sozinho), sem buraco.
+
+    `selecionados` (ids do seletor 'Gráficos exibidos · Visualização'): vazio =
+    todos; com seleção = só os escolhidos VISÍVEIS. Os não-escolhidos continuam
+    no DOM, ESCONDIDOS — o `_aplicar` atualiza a figura de TODOS os gids no
+    lugar, então eles precisam existir (senão o Output quebraria)."""
     defs = _figuras(base, foco, estado, agrupar)
+
+    ocultos = []
+    if selecionados:
+        visiveis = [d for d in defs if d[0] in selecionados]
+        if visiveis:
+            ocultos = [d for d in defs if d[0] not in selecionados]
+            defs = visiveis
 
     _dash = page_data.dashboard_por_id(DASHBOARD_ID)
     rotacao = getattr(_dash, "tv_rotacao_segundos", None) or _TV_ROTACAO_SEGUNDOS
@@ -534,28 +580,36 @@ def _tv_view(base, foco, estado, kpis, agrupar=AGRUPAR_PADRAO):
             style={"--tv-grade-rows": str(n_linhas)},
         )
 
-    # Cabe numa tela: grade única, sem navegação.
     if len(defs) <= por_pagina:
-        grade = _tela(defs, ativa=True)
-        return html.Div(
-            [kpis_row, html.Div([grade], className="dashboard-tv-pages")],
-            className="dashboard-tv-mode",
+        # Cabe numa tela: grade única, sem navegação.
+        miolo = html.Div([_tela(defs, ativa=True)], className="dashboard-tv-pages")
+        corpo = [kpis_row, miolo]
+    else:
+        # Várias telas: uma .tv-page por fatia, só a primeira ativa.
+        paginas = [
+            _tela(defs[i:i + por_pagina], ativa=(i == 0))
+            for i in range(0, len(defs), por_pagina)
+        ]
+        miolo = html.Div(
+            paginas,
+            className="dashboard-tv-pages",
+            **{"data-tv-rotate-secs": str(rotacao)},
+        )
+        corpo = [kpis_row, miolo, _tv_nav(len(paginas))]
+
+    # Não-selecionados: escondidos, só pra manter os ids `{gid}-tv` vivos pro
+    # _aplicar (atualização de figura no lugar).
+    if ocultos:
+        corpo.append(
+            html.Div(
+                [_graph(fig, f"{PREFIX}-{gid}-tv", altura=300,
+                        scroll=(gid == MAPA_GID))
+                 for gid, _t, _l, fig in ocultos],
+                style={"display": "none"},
+            )
         )
 
-    # Várias telas: uma .tv-page por fatia de `por_pagina`, só a primeira ativa.
-    paginas = [
-        _tela(defs[i:i + por_pagina], ativa=(i == 0))
-        for i in range(0, len(defs), por_pagina)
-    ]
-    miolo = html.Div(
-        paginas,
-        className="dashboard-tv-pages",
-        **{"data-tv-rotate-secs": str(rotacao)},
-    )
-    return html.Div(
-        [kpis_row, miolo, _tv_nav(len(paginas))],
-        className="dashboard-tv-mode",
-    )
+    return html.Div(corpo, className="dashboard-tv-mode")
 
 
 # ============================================
@@ -574,7 +628,7 @@ def _estados(df: pd.DataFrame) -> list[str]:
     return sorted(df["estado"].dropna().astype(str).unique())
 
 
-def _filtros_controls(df: pd.DataFrame):
+def _filtros_controls(df: pd.DataFrame, opcoes_tv=None):
     dmin, dmax = _periodo_data(df)
     return html.Div(
         [
@@ -647,6 +701,41 @@ def _filtros_controls(df: pd.DataFrame):
                             ),
                         ],
                         md=3, xs=12,
+                    ),
+                    # Seletor "Gráficos exibidos" (aba Dashboards): vazio = todos;
+                    # com seleção = só os escolhidos.
+                    dbc.Col(
+                        [
+                            dbc.Label(
+                                "Gráficos exibidos", className="fw-semibold mb-1",
+                            ),
+                            dcc.Dropdown(
+                                id=f"{PREFIX}-f-graf",
+                                options=opcoes_tv or [],
+                                value=[],
+                                multi=True,
+                                placeholder="Todos (padrão)",
+                            ),
+                        ],
+                        md=4, xs=12,
+                    ),
+                    # Seletor "Gráficos exibidos · Visualização": vazio = TV com
+                    # todos; com seleção = só os escolhidos.
+                    dbc.Col(
+                        [
+                            dbc.Label(
+                                "Gráficos exibidos · Visualização",
+                                className="fw-semibold mb-1",
+                            ),
+                            dcc.Dropdown(
+                                id=f"{PREFIX}-f-graf-tv",
+                                options=opcoes_tv or [],
+                                value=[],
+                                multi=True,
+                                placeholder="Todos (padrão)",
+                            ),
+                        ],
+                        md=4, xs=12,
                     ),
                 ],
                 className="g-3 align-items-end",
@@ -865,9 +954,10 @@ def layout(**_kwargs):
     foco = df
     kpis = _kpis(foco)
 
+    opcoes_tv = [{"label": l, "value": v} for l, v in _catalogo_tv()]
     filtros = html.Div(
         [
-            _filtros_controls(df),
+            _filtros_controls(df, opcoes_tv),
             html.Div(
                 _periodo_info(base, foco, estado),
                 id=f"{PREFIX}-periodo-info",
@@ -990,6 +1080,54 @@ def _aplicar(start, end, dias, estado, agrupar):
         _render_kpis(kpis, tv=True),
         _periodo_info(base, foco, estado),
     ] + figs + figs
+
+
+# Seletor "Gráficos exibidos · Visualização": muda QUAIS gráficos a TV mostra,
+# então RECONSTRÓI o container da TV (diferente do _aplicar, que só troca
+# figuras no lugar). Lê o estado atual dos filtros (States) pra recompor com os
+# dados certos. Mudança rara (clique no seletor), sem impacto no drill-down.
+@callback(
+    Output(f"{PREFIX}-tv", "children", allow_duplicate=True),
+    Input(f"{PREFIX}-f-graf-tv", "value"),
+    State(f"{PREFIX}-f-datas", "start_date"),
+    State(f"{PREFIX}-f-datas", "end_date"),
+    State(f"{PREFIX}-f-dias", "value"),
+    State(f"{PREFIX}-f-estado", "value"),
+    State(f"{PREFIX}-f-agrupar", "value"),
+    prevent_initial_call=True,
+)
+def _tv_seletor(sel, start, end, dias, estado, agrupar):
+    df = _dados()
+    if df is None:
+        return dash.no_update
+    base = _filtrar(df, start, end, dias, estado, com_estado=False)
+    foco = base if (not estado or estado == ESTADO_TODOS) else \
+        base[base["estado"].astype(str) == str(estado)]
+    kpis = _kpis(foco)
+    return _tv_view(base, foco, estado, kpis, agrupar, selecionados=sel)
+
+
+# Seletor "Gráficos exibidos" (aba Dashboards): muda QUAIS gráficos aparecem,
+# então RECONSTRÓI o container do Resumo (lê o estado atual dos filtros). Mesmo
+# padrão do _tv_seletor.
+@callback(
+    Output(f"{PREFIX}-graficos", "children", allow_duplicate=True),
+    Input(f"{PREFIX}-f-graf", "value"),
+    State(f"{PREFIX}-f-datas", "start_date"),
+    State(f"{PREFIX}-f-datas", "end_date"),
+    State(f"{PREFIX}-f-dias", "value"),
+    State(f"{PREFIX}-f-estado", "value"),
+    State(f"{PREFIX}-f-agrupar", "value"),
+    prevent_initial_call=True,
+)
+def _graf_seletor(sel, start, end, dias, estado, agrupar):
+    df = _dados()
+    if df is None:
+        return dash.no_update
+    base = _filtrar(df, start, end, dias, estado, com_estado=False)
+    foco = base if (not estado or estado == ESTADO_TODOS) else \
+        base[base["estado"].astype(str) == str(estado)]
+    return _view_dashboards(base, foco, estado, agrupar, selecionados=sel)
 
 
 @callback(

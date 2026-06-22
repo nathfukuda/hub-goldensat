@@ -25,7 +25,8 @@ import functools
 import math
 
 from dash import (
-    Input, Output, State, callback, clientside_callback, dcc, html, dash_table,
+    ALL, Input, Output, State, callback, clientside_callback, dcc, html,
+    dash_table,
 )
 import dash_bootstrap_components as dbc
 import pandas as pd
@@ -45,7 +46,7 @@ from auth import cliente_autenticado, is_admin
 # Paginação do modo TV: reusa a infra compartilhada (constantes + barra de
 # navegação) que alimenta o JS/CSS globais (assets/tv_paginacao.js). Só
 # estes helpers de apresentação — o resto da página segue independente.
-from pages.base_operacao import _TV_ROTACAO_SEGUNDOS, _tv_nav
+from pages.base_operacao import _TV_POR_PAGINA, _TV_ROTACAO_SEGUNDOS, _tv_cols, _tv_nav
 
 
 dash.register_page(
@@ -218,13 +219,21 @@ def _aplicar_layout(fig: go.Figure, altura: int, *, legenda: bool = False):
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
         font=dict(family=_FONT, size=12, color="#212529"),
-        hoverlabel=dict(bordercolor=_AXIS),
+        # Tooltip com a cara da marca (fundo branco + borda na cor do Mateus).
+        hoverlabel=dict(
+            bgcolor="white",
+            bordercolor=COR_PRIMARIA,
+            font=dict(family=_FONT, size=12, color="#212529"),
+        ),
         showlegend=legenda,
         legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
     )
+    # Barras arredondadas (só cornerradius, mantém a cor) — mesmo polimento das
+    # operações da factory.
+    fig.update_traces(marker_cornerradius=5, selector=dict(type="bar"))
     fig.update_xaxes(showgrid=False, showline=True, linecolor=_AXIS,
                      ticks="outside", tickcolor=_AXIS)
-    fig.update_yaxes(showgrid=True, gridcolor=_GRID, zeroline=False)
+    fig.update_yaxes(showgrid=True, gridcolor=_GRID, griddash="dot", zeroline=False)
     return fig
 
 
@@ -571,6 +580,50 @@ def _figuras(df: pd.DataFrame):
     ]
 
 
+# Foco (cross-filter) — quais gráficos são clicáveis e como filtrar. Os
+# rótulos do Rastreadores têm formato PRÓPRIO (cidade derivada de "Localização"
+# e truncada, dia da semana "seg".."dom", hora "06h"), então o foco é sob
+# medida — o genérico de metricas.py não casaria. cid → (kind, orientação).
+_XFOCO_RASTR = {
+    "g4": ("cidade", "barh"),       # Cidades mais frequentes
+    "g7": ("horarios", "bar"),      # Registros por hora
+    "g8": ("dias_semana", "bar"),   # Registros por dia da semana
+}
+
+
+def _gid_foco(cid: str):
+    """Id do dcc.Graph: dict clicável (cross-filter) se o gráfico é focável;
+    senão o id string normal `rastreadores-<cid>`."""
+    if cid in _XFOCO_RASTR:
+        kind, orient = _XFOCO_RASTR[cid]
+        return {"type": f"{PREFIX}-xfgraf", "index": cid,
+                "kind": kind, "orient": orient}
+    return f"{PREFIX}-{cid}"
+
+
+def _aplicar_foco(df: pd.DataFrame, xf):
+    """Recorta o df pelo clique num gráfico (kind + valor). No-op sem foco ou
+    se algo falhar (nunca derruba o painel)."""
+    if df is None or not xf:
+        return df
+    kind = xf.get("kind")
+    valor = xf.get("valor")
+    if valor is None:
+        return df
+    try:
+        if kind == "cidade":
+            return df[_cidade(df["Localização"]).astype(str) == str(valor)]
+        if kind == "horarios":
+            return df[_horas(df).dt.hour == int(str(valor)[:2])]
+        if kind == "dias_semana":
+            if valor not in _DIAS_SEMANA_PT:
+                return df
+            return df[_horas(df).dt.weekday == _DIAS_SEMANA_PT.index(valor)]
+    except Exception:
+        return df
+    return df
+
+
 _COMP_CORES = [COR_AZUL, COR_VERMELHO, COR_VERDE, COR_LARANJA]
 
 
@@ -651,34 +704,48 @@ def _comparativo_placas(df: pd.DataFrame) -> go.Figure:
     return fig
 
 
-def _view_dashboards(defs, mapa_fig, comp_fig):
+def _view_dashboards(defs, mapa_fig, comp_fig, selecionados=None):
     """Conteúdo da aba Dashboards: os 4 gráficos + comparativo por placa
-    + o mapa (largura total). Figuras já vêm prontas (1x/render)."""
+    + o mapa (largura total). Figuras já vêm prontas (1x/render).
+
+    `selecionados` (ids do seletor 'Gráficos exibidos'): vazio = todos; com
+    seleção = só os escolhidos (comparativo='comp', mapa='mapa')."""
+    if selecionados:
+        defs = [d for d in defs if d[3] in selecionados]
+        mostra_comp = "comp" in selecionados
+        mostra_mapa = "mapa" in selecionados
+    else:
+        mostra_comp = mostra_mapa = True
     cards = [
-        _card(titulo, legenda, _graph(fig, f"{PREFIX}-{cid}"))
+        _card(titulo, legenda, _graph(fig, _gid_foco(cid)))
         for titulo, legenda, fig, cid in defs
     ]
-    comp = _card(
-        "Comparativo por placa",
-        "Mesmas métricas calculadas separadamente por placa "
-        "(acompanha os filtros).",
-        _graph(comp_fig, f"{PREFIX}-g6-comp", altura=380),
-        lg=12,
-    )
-    mapa = _card(
-        "Mapa de registros por cidade",
-        "Uma bolha por cidade, no centro médio das leituras com "
-        "coordenada válida. Tamanho e cor indicam o nº de registros.",
-        _graph(mapa_fig, f"{PREFIX}-g5-mapa", altura=480, scroll=True),
-        lg=12,
-    )
-    return html.Div(
-        [
-            dbc.Row(cards, className="g-3"),
-            dbc.Row(comp, className="g-3"),
-            dbc.Row(mapa, className="g-3"),
-        ]
-    )
+    linhas = []
+    if cards:
+        linhas.append(dbc.Row(cards, className="g-3"))
+    if mostra_comp:
+        linhas.append(dbc.Row(
+            _card(
+                "Comparativo por placa",
+                "Mesmas métricas calculadas separadamente por placa "
+                "(acompanha os filtros).",
+                _graph(comp_fig, f"{PREFIX}-g6-comp", altura=380),
+                lg=12,
+            ),
+            className="g-3",
+        ))
+    if mostra_mapa:
+        linhas.append(dbc.Row(
+            _card(
+                "Mapa de registros por cidade",
+                "Uma bolha por cidade, no centro médio das leituras com "
+                "coordenada válida. Tamanho e cor indicam o nº de registros.",
+                _graph(mapa_fig, f"{PREFIX}-g5-mapa", altura=480, scroll=True),
+                lg=12,
+            ),
+            className="g-3",
+        ))
+    return html.Div(linhas)
 
 
 def _tv_card(titulo, fig, cid, *, md: int = 6, scroll: bool = False):
@@ -697,17 +764,71 @@ def _tv_card(titulo, fig, cid, *, md: int = 6, scroll: bool = False):
     )
 
 
-def _tv_view(defs, kpis, mapa_fig, comp_fig):
+def _catalogo_tv(defs):
+    """(label, id) de TODOS os gráficos selecionáveis na Visualização: os
+    simples (defs) + comparativo + mapa. Alimenta o seletor 'Gráficos
+    exibidos · Visualização'."""
+    op = [(t, cid) for t, _l, _f, cid in defs]
+    op.append(("Comparativo por placa", "comp"))
+    op.append(("Mapa de registros por cidade", "mapa"))
+    return op
+
+
+def _tv_grade_selecionada(kpis_row, escolhidos, rotacao):
+    """Tela(s) só com os gráficos escolhidos no seletor. Colunas adaptativas
+    (_tv_cols) pra a grade não ficar com coluna vazia nem esticada."""
+    paginas = []
+    for i in range(0, len(escolhidos), _TV_POR_PAGINA):
+        fatia = escolhidos[i:i + _TV_POR_PAGINA]
+        n = len(fatia)
+        n_cols = _tv_cols(n)
+        md = max(1, 12 // n_cols)
+        n_linhas = max(1, -(-n // n_cols))
+        cards = [
+            _tv_card(t, fig, cid, md=md, scroll=(cid == "mapa"))
+            for t, fig, cid in fatia
+        ]
+        paginas.append(
+            html.Div(
+                dbc.Row(cards, className="g-2 dashboard-tv-row mt-1"),
+                className="tv-page tv-page-grade" + (" tv-page-active" if i == 0 else ""),
+                style={"--tv-grade-rows": str(n_linhas)},
+            )
+        )
+    if len(paginas) == 1:
+        return html.Div([kpis_row, paginas[0]], className="dashboard-tv-mode")
+    miolo = html.Div(
+        paginas, className="dashboard-tv-pages",
+        **{"data-tv-rotate-secs": str(rotacao)},
+    )
+    return html.Div(
+        [kpis_row, miolo, _tv_nav(len(paginas))], className="dashboard-tv-mode"
+    )
+
+
+def _tv_view(defs, kpis, mapa_fig, comp_fig, selecionados=None):
     """Modo TV (1920x1080): KPIs fixos no topo. Os gráficos simples (defs)
     preenchem telas em grade md=4 (até _TV_POR_PAGINA por tela). O
     comparativo por placa e o mapa, por serem densos/largos, ganham cada um
     sua PRÓPRIA tela em largura cheia (.tv-page-largo, mais alta no CSS) —
     em 1/3 da largura ficavam ilegíveis. Navegação/rotação automática via
-    assets/tv_paginacao.js. Uma tela só = sem navegação."""
+    assets/tv_paginacao.js. Uma tela só = sem navegação.
+
+    `selecionados` (ids do seletor 'Gráficos exibidos · Visualização'): vazio =
+    layout completo de 2 telas (abaixo); com seleção = grade só dos gráficos
+    escolhidos (comparativo/mapa entram como cards normais)."""
     kpis_row = _render_kpis(kpis, tv=True)
 
     _dash = page_data.dashboard_por_id(DASHBOARD_ID)
     rotacao = getattr(_dash, "tv_rotacao_segundos", None) or _TV_ROTACAO_SEGUNDOS
+
+    if selecionados:
+        catalogo = [(t, fig, cid) for t, _l, fig, cid in defs]
+        catalogo.append(("Comparativo por placa", comp_fig, "comp"))
+        catalogo.append(("Mapa de registros por cidade", mapa_fig, "mapa"))
+        escolhidos = [c for c in catalogo if c[2] in selecionados]
+        if escolhidos:
+            return _tv_grade_selecionada(kpis_row, escolhidos, rotacao)
 
     # 2 telas fixas:
     #   1) TODOS os gráficos simples numa grade (md=4 = 3 colunas). A altura
@@ -803,7 +924,7 @@ def _placas_disponiveis(df: pd.DataFrame) -> list[str]:
     return sorted(p for p in _placa(df["ID"]).unique() if p)
 
 
-def _filtros_controls(df: pd.DataFrame):
+def _filtros_controls(df: pd.DataFrame, opcoes_tv=None):
     dmin, dmax = _periodo_data(df)
     return html.Div(
         [
@@ -876,6 +997,41 @@ def _filtros_controls(df: pd.DataFrame):
                             ),
                         ],
                         md=3, xs=12,
+                    ),
+                    # Seletor "Gráficos exibidos" (aba Dashboards): vazio = todos;
+                    # com seleção = só os escolhidos.
+                    dbc.Col(
+                        [
+                            dbc.Label(
+                                "Gráficos exibidos", className="fw-semibold mb-1",
+                            ),
+                            dcc.Dropdown(
+                                id=f"{PREFIX}-f-graf",
+                                options=opcoes_tv or [],
+                                value=[],
+                                multi=True,
+                                placeholder="Todos (padrão)",
+                            ),
+                        ],
+                        md=4, xs=12,
+                    ),
+                    # Seletor "Gráficos exibidos · Visualização": vazio = TV
+                    # completa (2 telas); com seleção = só os escolhidos.
+                    dbc.Col(
+                        [
+                            dbc.Label(
+                                "Gráficos exibidos · Visualização",
+                                className="fw-semibold mb-1",
+                            ),
+                            dcc.Dropdown(
+                                id=f"{PREFIX}-f-graf-tv",
+                                options=opcoes_tv or [],
+                                value=[],
+                                multi=True,
+                                placeholder="Todos (padrão)",
+                            ),
+                        ],
+                        md=4, xs=12,
                     ),
                 ],
                 className="g-3 align-items-end",
@@ -1197,14 +1353,18 @@ def layout(**_kwargs):
     mapa_fig = _fig_mapa(df)
     comp_fig = _comparativo_placas(df)
 
+    opcoes_tv = [{"label": l, "value": v} for l, v in _catalogo_tv(defs)]
     filtros = html.Div(
         [
-            _filtros_controls(df),
+            _filtros_controls(df, opcoes_tv),
             html.Div(
                 _periodo_info(df),
                 id=f"{PREFIX}-periodo-info",
                 className="periodo-resumo mt-3",
             ),
+            # Foco (cross-filter): store do foco ativo + chip "Foco: valor ✕".
+            dcc.Store(id=f"{PREFIX}-xfilter", data=None),
+            html.Div(id=f"{PREFIX}-xfilter-info", className="op-xfilter-info mt-2"),
         ]
     )
 
@@ -1266,9 +1426,12 @@ def layout(**_kwargs):
     Input(f"{PREFIX}-f-datas", "end_date"),
     Input(f"{PREFIX}-f-cidade", "value"),
     Input(f"{PREFIX}-f-temp", "value"),
+    Input(f"{PREFIX}-f-graf", "value"),
+    Input(f"{PREFIX}-f-graf-tv", "value"),
+    Input(f"{PREFIX}-xfilter", "data"),
     prevent_initial_call=True,
 )
-def _aplicar(placa, start, end, cidades, temp_status):
+def _aplicar(placa, start, end, cidades, temp_status, graf, graf_tv, xfilter):
     df = _dados()
     if df is None:
         return (dash.no_update,) * 4
@@ -1277,12 +1440,87 @@ def _aplicar(placa, start, end, cidades, temp_status):
     defs = _figuras(fdf)
     mapa_fig = _fig_mapa(fdf)
     comp_fig = _comparativo_placas(fdf)
+    # Foco (cross-filter): afeta SÓ os gráficos da aba Dashboards. KPIs, TV,
+    # mapa e comparativo usam o df sem foco. Só refaz as figuras se há foco
+    # (clique) — filtro normal não paga o custo de montar tudo 2x.
+    if xfilter:
+        defs_dash = _figuras(_aplicar_foco(fdf, xfilter))
+        mapa_dash = _fig_mapa(_aplicar_foco(fdf, xfilter))
+    else:
+        defs_dash, mapa_dash = defs, mapa_fig
     return (
         _render_kpis(kpis),
-        _view_dashboards(defs, mapa_fig, comp_fig),
-        _tv_view(defs, kpis, mapa_fig, comp_fig),
+        _view_dashboards(defs_dash, mapa_dash, comp_fig, selecionados=graf),
+        _tv_view(defs, kpis, mapa_fig, comp_fig, selecionados=graf_tv),
         _periodo_info(fdf),
     )
+
+
+# ----- Foco (cross-filter): clicar numa coluna foca os gráficos -----
+# Clientside: lê kind/orientação do id do gráfico e extrai o valor do ponto.
+# Pra "Cidades" (barra horizontal) usa o hovertext (cidade COMPLETA), já que o
+# rótulo da barra vem truncado. Clicar de novo na mesma categoria limpa
+# (toggle); o chip ✕ também limpa.
+clientside_callback(
+    """
+    function(clicks, atual) {
+        const dc = window.dash_clientside;
+        const tg = dc.callback_context.triggered;
+        if (!tg || !tg.length || !tg[0].value) return dc.no_update;
+        const click = tg[0].value;
+        const pid = tg[0].prop_id;
+        let id;
+        try { id = JSON.parse(pid.slice(0, pid.lastIndexOf('.'))); }
+        catch (e) { return dc.no_update; }
+        const pt = (click.points || [{}])[0];
+        let valor;
+        if (pt.hovertext !== undefined && pt.hovertext !== null) valor = pt.hovertext;
+        else if (id.orient === 'barh') valor = pt.y;
+        else valor = pt.x;
+        if (valor === undefined || valor === null) return dc.no_update;
+        valor = String(valor);
+        if (atual && atual.kind === id.kind && String(atual.valor) === valor) {
+            return null;
+        }
+        return {kind: id.kind, valor: valor};
+    }
+    """,
+    Output(f"{PREFIX}-xfilter", "data", allow_duplicate=True),
+    Input({"type": f"{PREFIX}-xfgraf", "index": ALL, "kind": ALL,
+           "orient": ALL}, "clickData"),
+    State(f"{PREFIX}-xfilter", "data"),
+    prevent_initial_call=True,
+)
+
+
+@callback(
+    Output(f"{PREFIX}-xfilter-info", "children"),
+    Input(f"{PREFIX}-xfilter", "data"),
+)
+def _xfilter_chip(xf):
+    if not xf:
+        return None
+    return dbc.Button(
+        [
+            html.I(className="bi bi-funnel-fill me-2"),
+            f"Foco: {xf.get('valor')}",
+            html.I(className="bi bi-x-lg ms-2"),
+        ],
+        id=f"{PREFIX}-xfilter-clear",
+        color="secondary",
+        outline=True,
+        size="sm",
+        title="Clique para limpar o foco",
+    )
+
+
+@callback(
+    Output(f"{PREFIX}-xfilter", "data", allow_duplicate=True),
+    Input(f"{PREFIX}-xfilter-clear", "n_clicks"),
+    prevent_initial_call=True,
+)
+def _xfilter_limpar(n):
+    return None if n else dash.no_update
 
 
 @callback(

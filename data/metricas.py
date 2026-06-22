@@ -31,7 +31,10 @@ from data import page_data
 METRICA_TIPOS = [
     {"label": "Contagem total (linhas)", "value": "contagem"},
     {"label": "Contagem onde coluna = valor", "value": "contagem_cond"},
+    {"label": "Percentual onde coluna = valor (entre preenchidas)", "value": "percentual"},
+    {"label": "Contagem onde coluna preenchida (não-vazia)", "value": "nao_nulo"},
     {"label": "Valores únicos (de uma coluna)", "value": "unicos"},
+    {"label": "Dias distintos (de uma coluna de data)", "value": "dias_distintos"},
     {"label": "Soma (coluna numérica)", "value": "soma"},
     {"label": "Média (coluna numérica)", "value": "media"},
     {"label": "Máximo / mais recente (coluna)", "value": "maximo"},
@@ -45,12 +48,52 @@ METRICA_TIPOS_SEM_COLUNA = {"contagem"}
 GRAFICO_KINDS = [
     {"label": "Distribuição por categoria (barras)", "value": "distribuicao"},
     {"label": "Série temporal por dia (linha)", "value": "serie_temporal"},
+    {"label": "Série temporal por mês (barras)", "value": "serie_mensal"},
     {"label": "Por dia da semana (barras)", "value": "dias_semana"},
     {"label": "Por hora do dia (barras)", "value": "horarios"},
+    {"label": "Fluxo por hora do dia (linha)", "value": "serie_horaria"},
+    {"label": "Por período do dia (barras)", "value": "periodo_dia"},
 ]
 _GRAFICO_KINDS_VALIDOS = {g["value"] for g in GRAFICO_KINDS}
 
 _ORDEM_DIAS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
+
+# Abreviação pt-BR dos meses, indexada por número (1–12) — usada no rótulo do
+# eixo X do gráfico mensal (ex.: "jul/25").
+_MESES_PT = ["", "jan", "fev", "mar", "abr", "mai", "jun",
+             "jul", "ago", "set", "out", "nov", "dez"]
+_MESES_PT_REV = {m: i for i, m in enumerate(_MESES_PT) if m}
+
+
+def _parse_mes_ano(rotulo):
+    """"mar/2026" ou "mar/25" → (3, 2026). None se não casar. Aceita ano de 2
+    ou 4 dígitos, pra bater com qualquer formato de gráfico mensal."""
+    try:
+        mes_str, ano_str = str(rotulo).split("/")
+    except ValueError:
+        return None
+    mes = _MESES_PT_REV.get(mes_str.strip().lower())
+    if mes is None:
+        return None
+    try:
+        ano = int(ano_str.strip())
+    except ValueError:
+        return None
+    if ano < 100:
+        ano += 2000
+    return mes, ano
+
+# Faixas do dia para o gráfico "período de parada" (mesmos cortes do BI:
+# Matutino 06–12, Vespertino 12–18, Noturno 18–06).
+_FAIXAS_DIA = ["Matutino", "Vespertino", "Noturno"]
+
+
+def _faixa_periodo(h: int) -> str:
+    if 6 <= h < 12:
+        return "Matutino"
+    if 12 <= h < 18:
+        return "Vespertino"
+    return "Noturno"
 
 
 def _fmt_num(n) -> str:
@@ -60,22 +103,49 @@ def _fmt_num(n) -> str:
         return str(n)
 
 
+def _fmt_compacto(n) -> str:
+    """Número compacto pt-BR pros KPIs: 12.300 → '12,3 mil', 1.234.567 →
+    '1,2 mi'. Abaixo de 1000 mostra exato (com separador de milhar). Tira o
+    ',0' (12.000 → '12 mil')."""
+    try:
+        v = float(n)
+    except (TypeError, ValueError):
+        return str(n)
+    a = abs(v)
+    if a < 1000:
+        return _fmt_num(v)
+    for limite, sufixo in ((1e9, "bi"), (1e6, "mi"), (1e3, "mil")):
+        if a >= limite:
+            q = v / limite
+            s = f"{q:.1f}".rstrip("0").rstrip(".").replace(".", ",")
+            return f"{s} {sufixo}"
+    return _fmt_num(v)
+
+
+def _num_kpi(n):
+    """(display compacto, exato) — o exato vai pro tooltip do card."""
+    return _fmt_compacto(n), _fmt_num(n)
+
+
 # ============================================
 # KPIs (métricas → cards)
 # ============================================
 
-def _valor_metrica(df: "pd.DataFrame | None", spec: dict) -> str:
+def _valor_metrica(df: "pd.DataFrame | None", spec: dict):
+    """Retorna (display, titulo). `display` é a string mostrada no card —
+    compacta nos numéricos (12,3 mil). `titulo` é o valor EXATO pro tooltip
+    (None quando o display já é o exato, ex.: %/data/texto)."""
     tipo = spec.get("tipo", "contagem")
     coluna = (spec.get("coluna") or "").strip()
 
     if df is None or df.empty:
-        return "—"
+        return "—", None
 
     if tipo == "contagem":
-        return _fmt_num(len(df))
+        return _num_kpi(len(df))
 
     if not coluna or coluna not in df.columns:
-        return "—"
+        return "—", None
 
     serie = df[coluna]
 
@@ -84,23 +154,53 @@ def _valor_metrica(df: "pd.DataFrame | None", spec: dict) -> str:
         # caso de rótulos já formatados (ex.: "06h"). Pega o 1º não-vazio.
         nao_nulos = serie.dropna().astype(str)
         nao_nulos = nao_nulos[nao_nulos.str.strip() != ""]
-        return nao_nulos.iloc[0] if not nao_nulos.empty else "—"
+        return (nao_nulos.iloc[0] if not nao_nulos.empty else "—"), None
 
     if tipo == "contagem_cond":
         valor = str(spec.get("valor", "")).strip()
         if not valor:
-            return "—"
-        return _fmt_num((serie.astype(str).str.strip() == valor).sum())
+            return "—", None
+        return _num_kpi((serie.astype(str).str.strip() == valor).sum())
+
+    if tipo == "percentual":
+        # % de linhas onde a coluna == valor, considerando só as PREENCHIDAS
+        # como denominador (vazios/"None" ficam de fora). Ex.: taxa de
+        # conformidade = % de 'NÃO' entre as inconformidades preenchidas.
+        valor = str(spec.get("valor", "")).strip()
+        if not valor:
+            return "—", None
+        preench = serie.dropna().astype(str).str.strip()
+        preench = preench[(preench != "") & (preench.str.lower() != "none")]
+        if preench.empty:
+            return "—", None
+        bate = (preench == valor).sum()
+        return f"{round(100 * bate / len(preench))}%", None
+
+    if tipo == "nao_nulo":
+        # Conta linhas com a coluna preenchida — vazio/"None" (texto que vem
+        # de campos JSON nulos serializados) não contam. Usado pra "iscas
+        # inseridas" / "cadeados inseridos" (id_rastreador / id_cadeado).
+        nao = serie.dropna().astype(str).str.strip()
+        nao = nao[(nao != "") & (nao.str.lower() != "none")]
+        return _num_kpi(len(nao))
 
     if tipo == "unicos":
-        return _fmt_num(serie.nunique(dropna=True))
+        return _num_kpi(serie.nunique(dropna=True))
+
+    if tipo == "dias_distintos":
+        # Nº de dias-calendário distintos presentes na coluna de data —
+        # "quantidade de dias de operação" no BI.
+        dt = pd.to_datetime(serie, errors="coerce", utc=True, dayfirst=True).dropna()
+        if dt.empty:
+            return "—", None
+        return _num_kpi(dt.dt.tz_localize(None).dt.date.nunique())
 
     if tipo in ("soma", "media"):
         num = pd.to_numeric(serie, errors="coerce").dropna()
         if num.empty:
-            return "—"
+            return "—", None
         valor = num.sum() if tipo == "soma" else num.mean()
-        return _fmt_num(valor)
+        return _num_kpi(valor)
 
     if tipo == "maximo":
         # dayfirst=True: as datas das operações são dd/mm/yyyy (pt-BR).
@@ -113,19 +213,94 @@ def _valor_metrica(df: "pd.DataFrame | None", spec: dict) -> str:
             # Se a coluna não traz hora (todos 00:00:00), exibe só a data —
             # senão poluiria o card com "00:00" pra colunas tipo "Data".
             if mais_recente.hour == 0 and mais_recente.minute == 0 and mais_recente.second == 0:
-                return mais_recente.strftime("%d/%m/%Y")
-            return mais_recente.strftime("%d/%m/%Y %H:%M")
+                return mais_recente.strftime("%d/%m/%Y"), None
+            return mais_recente.strftime("%d/%m/%Y %H:%M"), None
         num = pd.to_numeric(serie, errors="coerce").dropna()
         if not num.empty:
-            return _fmt_num(num.max())
+            return _num_kpi(num.max())
         nao_nulos = serie.dropna()
-        return str(nao_nulos.max()) if not nao_nulos.empty else "—"
+        return (str(nao_nulos.max()) if not nao_nulos.empty else "—"), None
 
-    return "—"
+    return "—", None
 
 
-def computar_metricas(df: "pd.DataFrame | None", specs: list[dict]) -> list[KPI]:
-    """Cada spec de métrica vira um KPI card. Coluna ausente / sem dados → '—'."""
+# Cores do "semáforo" (bom / médio / ruim) — para KPIs de % que definem
+# `semaforo: {bom, medio}` no operacoes.json (ex.: taxa de conformidade).
+_SEMAFORO_VERDE = "#2F9E44"
+_SEMAFORO_AMBAR = "#F08C00"
+_SEMAFORO_VERMELHO = "#E03131"
+
+
+def _cor_semaforo(valor: str, spec: dict):
+    """Cor do KPI por faixa de saúde quando a métrica define `semaforo` e o
+    valor é um % numérico (≥bom → verde, ≥medio → âmbar, senão vermelho).
+    Sem `semaforo`/valor não-%, usa a `cor` do spec."""
+    sem = spec.get("semaforo")
+    if sem and isinstance(valor, str) and valor.strip().endswith("%"):
+        try:
+            n = float(valor.strip().rstrip("%").replace(",", "."))
+        except ValueError:
+            n = None
+        if n is not None:
+            if n >= float(sem.get("bom", 90)):
+                return _SEMAFORO_VERDE
+            if n >= float(sem.get("medio", 75)):
+                return _SEMAFORO_AMBAR
+            return _SEMAFORO_VERMELHO
+    return spec.get("cor") or None
+
+
+def _sparkline_metrica(df, spec, date_col):
+    """Série de tendência (lista de números) da métrica ao longo do tempo, pro
+    mini-sparkline. Agrupa pela coluna de DATA da operação — por dia (span até
+    ~45d) ou por mês. Só pros tipos que viram série naturalmente; senão None."""
+    if df is None or df.empty or not date_col or date_col not in df.columns:
+        return None
+    tipo = spec.get("tipo", "contagem")
+    coluna = (spec.get("coluna") or "").strip()
+    if tipo not in ("contagem", "contagem_cond", "nao_nulo", "soma", "media", "unicos"):
+        return None
+    dt = pd.to_datetime(df[date_col], errors="coerce", utc=True, dayfirst=True)
+    base = df.assign(_dt=dt.dt.tz_localize(None)).dropna(subset=["_dt"])
+    if len(base) < 2:
+        return None
+    span = (base["_dt"].max() - base["_dt"].min()).days
+    chave = base["_dt"].dt.to_period("D" if span <= 45 else "M")
+    try:
+        if tipo == "contagem":
+            serie = base.groupby(chave).size()
+        elif tipo == "contagem_cond":
+            valor = str(spec.get("valor", "")).strip()
+            if not valor or coluna not in base.columns:
+                return None
+            serie = (base[coluna].astype(str).str.strip() == valor).groupby(chave).sum()
+        elif tipo == "nao_nulo":
+            if coluna not in base.columns:
+                return None
+            s = base[coluna].astype(str).str.strip()
+            serie = ((s != "") & (s.str.lower() != "none")).groupby(chave).sum()
+        elif tipo == "unicos":
+            if coluna not in base.columns:
+                return None
+            serie = base.groupby(chave)[coluna].nunique()
+        else:  # soma / media
+            if coluna not in base.columns:
+                return None
+            n = pd.to_numeric(base[coluna], errors="coerce")
+            serie = n.groupby(chave).sum() if tipo == "soma" else n.groupby(chave).mean()
+    except Exception:
+        return None
+    vals = [float(v) for v in serie.sort_index().dropna().values]
+    if len(vals) < 2:
+        return None
+    return vals[-24:]   # últimos ~24 pontos bastam pra forma da tendência
+
+
+def computar_metricas(
+    df: "pd.DataFrame | None", specs: list[dict], date_col: str | None = None
+) -> list[KPI]:
+    """Cada spec de métrica vira um KPI card. Coluna ausente / sem dados → '—'.
+    `date_col` (opcional): habilita o mini-sparkline de tendência."""
     kpis: list[KPI] = []
     for spec in specs or []:
         if spec.get("tipo") not in _METRICA_TIPOS_VALIDOS:
@@ -133,26 +308,87 @@ def computar_metricas(df: "pd.DataFrame | None", specs: list[dict]) -> list[KPI]
         label = (spec.get("label") or "").strip()
         if not label:
             continue
+        valor, titulo = _valor_metrica(df, spec)
         kpis.append(
             KPI(
                 label=label,
-                valor=_valor_metrica(df, spec),
+                valor=valor,
+                valor_titulo=titulo if (titulo and titulo != valor) else None,
                 icone=spec.get("icone") or "bi-graph-up",
-                cor=spec.get("cor") or None,
+                cor=_cor_semaforo(valor, spec),
+                sparkline=_sparkline_metrica(df, spec, date_col),
             )
         )
     return kpis
 
 
 # ============================================
+# Foco (cross-filter): clicar num gráfico recorta o df
+# ============================================
+
+def aplicar_foco(df, xf):
+    """Recorta o df pelo clique num gráfico. `xf` = {coluna, valor, kind}.
+
+    - Categoria (distribuicao/ranking): match direto na coluna.
+    - Derivados de data (dia da semana, hora, período, dia, mês): deriva o
+      mesmo recorte do gráfico a partir da coluna de DATA.
+    No-op se sem foco / coluna ausente."""
+    if df is None or not xf:
+        return df
+    coluna = xf.get("coluna")
+    valor = xf.get("valor")
+    kind = xf.get("kind") or "distribuicao"
+    if not coluna or coluna not in df.columns or valor is None:
+        return df
+
+    if kind in ("distribuicao", "ranking"):
+        return df[df[coluna].astype(str) == str(valor)]
+
+    base = pd.to_datetime(
+        df[coluna], errors="coerce", utc=True, dayfirst=True
+    ).dt.tz_localize(None)
+    if kind == "dias_semana":
+        return df[base.dt.dayofweek.map(page_data.DIAS_SEMANA_PT) == valor]
+    if kind in ("horarios", "serie_horaria"):
+        horas = base.dt.hour.map(
+            lambda h: f"{int(h):02d}h" if pd.notna(h) else None
+        )
+        return df[horas == valor]
+    if kind == "periodo_dia":
+        per = base.dt.hour.map(
+            lambda h: _faixa_periodo(int(h)) if pd.notna(h) else None
+        )
+        return df[per == valor]
+    if kind == "serie_mensal":
+        # valor = "mar/2026" ou "mar/25" → parseia de volta pra (mês, ano), pra
+        # bater independente do formato do ano que o gráfico usou.
+        ma = _parse_mes_ano(valor)
+        if ma is None:
+            return df
+        mes, ano = ma
+        return df[(base.dt.month == mes) & (base.dt.year == ano)]
+    if kind == "serie_temporal":
+        return df[base.dt.strftime("%d/%m") == valor]
+    # kind desconhecido → tenta match direto.
+    return df[df[coluna].astype(str) == str(valor)]
+
+
+# ============================================
 # Gráficos (catálogo declarativo → specs da factory)
 # ============================================
 
-def _prep_distribuicao(coluna: str, top: int):
+def _prep_distribuicao(coluna: str, top: int, excluir=None):
+    """Distribuição por categoria. `excluir` remove valores antes do top
+    (ex.: tirar 'NÃO' das inconformidades, ou 'Outro' dos postos)."""
+    excluidos = {str(e).strip() for e in (excluir or [])}
+
     def _prep(df):
         if coluna not in df.columns:
             return None
-        dist = distribuicao(df, coluna).head(top)
+        dist = distribuicao(df, coluna)
+        if excluidos:
+            dist = dist[~dist[coluna].astype(str).str.strip().isin(excluidos)]
+        dist = dist.head(top)
         return (dist, coluna, "contagem") if not dist.empty else None
 
     return _prep
@@ -220,6 +456,49 @@ def _prep_horarios(coluna: str):
     return _prep
 
 
+def _prep_serie_mensal(coluna: str):
+    """Contagem por mês-calendário (ano+mês), ordenado cronologicamente.
+    Eixo X formatado como 'jul/25'. Equivalente ao 'Controle mensal' do BI —
+    diferente de serie_temporal, que conta por DIA (denso demais p/ 1 ano)."""
+    def _prep(df):
+        if coluna not in df.columns:
+            return None
+        dt = pd.to_datetime(
+            df[coluna], errors="coerce", utc=True, dayfirst=True
+        ).dropna()
+        if dt.empty:
+            return None
+        per = dt.dt.tz_localize(None).dt.to_period("M")
+        cont = per.value_counts().sort_index()
+        labels = [f"{_MESES_PT[p.month]}/{str(p.year)[2:]}" for p in cont.index]
+        dados = pd.DataFrame({"mes": labels, "contagem": cont.values})
+        return dados, "mes", "contagem"
+
+    return _prep
+
+
+def _prep_periodo_dia(coluna: str):
+    """Contagem por faixa do dia (Matutino/Vespertino/Noturno) a partir da
+    HORA da coluna de data. Equivalente ao 'Período de parada' do BI."""
+    def _prep(df):
+        if coluna not in df.columns:
+            return None
+        dt = pd.to_datetime(
+            df[coluna], errors="coerce", utc=True, dayfirst=True
+        ).dropna()
+        if dt.empty:
+            return None
+        horas = dt.dt.tz_localize(None).dt.hour
+        cat = horas.map(_faixa_periodo)
+        cont = cat.value_counts().reindex(_FAIXAS_DIA, fill_value=0).reset_index()
+        cont.columns = ["periodo", "contagem"]
+        if cont["contagem"].sum() == 0:
+            return None
+        return cont, "periodo", "contagem"
+
+    return _prep
+
+
 def _prep_ranking(rotulo: str, coluna: str, top: int):
     """Barras de uma coluna numérica por entidade (ex.: viagens por empresa),
     ordenado desc e cortado no top N. Pensado pra fontes AGREGADAS (1 linha por
@@ -240,11 +519,15 @@ def _prep_ranking(rotulo: str, coluna: str, top: int):
     return _prep
 
 
-def _prep_colunas(colunas_spec: list):
+def _prep_colunas(colunas_spec: list, ordenar: bool = False):
     """Barras a partir de um CONJUNTO de colunas, somadas entre as linhas.
     Cada item de colunas_spec é {"col": <nome>, "label": <rótulo amigável>}.
     Usado pra recortes wide do waker (comportamentos, emoções) onde cada
-    categoria é uma coluna própria, não um valor dentro de uma coluna."""
+    categoria é uma coluna própria, não um valor dentro de uma coluna.
+
+    `ordenar=True` ordena decrescente — usado na barra horizontal, pra o
+    degradê (maior = mais forte) fazer sentido. Na vertical mantém a ordem
+    da config (ex.: dias da semana)."""
     def _prep(df):
         cats, vals = [], []
         for c in colunas_spec or []:
@@ -257,6 +540,8 @@ def _prep_colunas(colunas_spec: list):
         if not cats or sum(vals) == 0:
             return None
         d = pd.DataFrame({"categoria": cats, "valor": vals})
+        if ordenar:
+            d = d.sort_values("valor", ascending=False).reset_index(drop=True)
         return d, "categoria", "valor"
 
     return _prep
@@ -328,28 +613,49 @@ def _prep_mapa(gspec: dict):
 def _prep_de(gspec: dict):
     kind = gspec.get("kind")
     coluna = (gspec.get("coluna") or "").strip()
+    # "rosca" transforma um gráfico de contagem (distribuição/período) em
+    # donut em vez de barras — bom pra poucas categorias (tipo, período).
+    formato = str(gspec.get("formato") or "").strip().lower()
     if kind == "distribuicao":
         try:
             top = int(gspec.get("top") or 10)
         except (TypeError, ValueError):
             top = 10
-        return _prep_distribuicao(coluna, top), "bar"
+        prep = _prep_distribuicao(coluna, top, gspec.get("excluir"))
+        if formato == "rosca":
+            return prep, "rosca"
+        # orientacao "h" → barra horizontal (rótulos longos não cortam).
+        orient = str(gspec.get("orientacao") or "").strip().lower()
+        return prep, ("barh" if orient in ("h", "horizontal") else "bar")
     if kind == "serie_temporal":
         return _prep_serie_temporal(coluna), "line"
+    if kind == "serie_mensal":
+        return _prep_serie_mensal(coluna), "bar"
     if kind == "dias_semana":
         return _prep_dias_semana(coluna), "bar"
     if kind == "horarios":
         return _prep_horarios(coluna), "bar"
+    if kind == "serie_horaria":
+        return _prep_horarios(coluna), "line"
+    if kind == "periodo_dia":
+        return _prep_periodo_dia(coluna), ("rosca" if formato == "rosca" else "bar")
     if kind == "ranking":
         try:
             top = int(gspec.get("top") or 10)
         except (TypeError, ValueError):
             top = 10
-        return _prep_ranking(
-            (gspec.get("rotulo") or "").strip(), coluna, top
-        ), "bar"
+        prep = _prep_ranking((gspec.get("rotulo") or "").strip(), coluna, top)
+        # orientacao "h" → barra horizontal (nomes longos legíveis + degradê).
+        orient = str(gspec.get("orientacao") or "").strip().lower()
+        return prep, ("barh" if orient in ("h", "horizontal") else "bar")
     if kind == "colunas":
-        return _prep_colunas(gspec.get("colunas") or []), "bar"
+        # orientacao "h" → barra horizontal ordenada (degradê + rótulos
+        # legíveis), boa pra distribuições assimétricas; senão barra vertical
+        # na ordem da config (ex.: dias da semana).
+        orient = str(gspec.get("orientacao") or "").strip().lower()
+        horizontal = orient in ("h", "horizontal")
+        prep = _prep_colunas(gspec.get("colunas") or [], ordenar=horizontal)
+        return prep, ("barh" if horizontal else "bar")
     if kind == "serie_array":
         return _prep_serie_array(coluna), "line"
     if kind == "mapa":
@@ -376,16 +682,22 @@ def _descricao_auto(g: dict) -> str:
     sendo plotado sem precisar configurar nada manualmente."""
     kind = g.get("kind", "")
     coluna = (g.get("coluna") or "").strip()
-    top = g.get("top") or 10
+    # Texto limpo/business (sem jargão tipo "Top X valores mais frequentes de
+    # 'coluna'"). O título já diz o assunto; a descrição só dá o recorte.
     if kind == "distribuicao":
-        return f"Top {top} valores mais frequentes de '{coluna}'."
-    if kind == "serie_temporal":
-        return f"Contagem por dia, a partir de '{coluna}'."
-    if kind == "dias_semana":
-        return f"Distribuição por dia da semana de '{coluna}'."
-    if kind == "horarios":
-        return f"Distribuição por hora do dia de '{coluna}'."
-    return ""
+        return f"Distribuição por {coluna.lower()}." if coluna else "Distribuição por categoria."
+    fixas = {
+        "serie_temporal": "Evolução diária.",
+        "serie_mensal": "Evolução mensal.",
+        "dias_semana": "Distribuição por dia da semana.",
+        "horarios": "Distribuição por hora do dia.",
+        "serie_horaria": "Distribuição por hora do dia.",
+        "periodo_dia": "Distribuição por período do dia (manhã, tarde e noite).",
+        "ranking": "Do maior para o menor.",
+        "colunas": "Comparação entre as categorias.",
+        "mapa": "Distribuição geográfica.",
+    }
+    return fixas.get(kind, "")
 
 
 def specs_de_operacao(dashboard, selecionados=None) -> list:
@@ -404,8 +716,11 @@ def specs_de_operacao(dashboard, selecionados=None) -> list:
             continue
         titulo = g.get("titulo") or gid
         descricao = g.get("descricao") or _descricao_auto(g)
+        # 6º elemento (gspec): usado pelo cross-filter pra embutir coluna/kind
+        # no id do gráfico. _spec_unpack lê só os 5 primeiros, então é
+        # ignorado por render_figuras/PDF/TV — backward-compatible.
         specs.append(
-            (titulo, f"dashboard-graf-{gid}", prep, descricao, tipo_chart)
+            (titulo, f"dashboard-graf-{gid}", prep, descricao, tipo_chart, g)
         )
     return specs
 

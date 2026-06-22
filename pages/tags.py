@@ -111,6 +111,9 @@ TAGS_SPECS = [
         _prep_cadastros_mes,
         "Quantidade de tags cadastradas por mês (data de criação).",
         "bar",
+        # 6º elemento: metadado de foco (cross-filter). Clicar num mês recorta
+        # tudo pra aquele mês — derivado da coluna de data "Criado em".
+        {"kind": "serie_mensal", "coluna": "Criado em"},
     ),
     (
         "Crescimento da frota",
@@ -125,6 +128,8 @@ TAGS_SPECS = [
         _prep_top_rotulos,
         "Operadores/clientes com mais tags na frota (top 10 por rótulo).",
         "bar",
+        # Clicar num rótulo foca naquele operador/cliente.
+        {"kind": "distribuicao", "coluna": "Rótulo"},
     ),
     (
         "Idade dos cadastros",
