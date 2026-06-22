@@ -151,10 +151,13 @@ def DashboardTemplate(
                     # overlay op_nome, centralizado sobre a barra inteira.
                     dbc.Col(width=True),
                     dbc.Col(
+                        # Logo do cliente só quando a operação tem uma. Sem
+                        # logo, nada é exibido (não cai mais num fallback fixo
+                        # da JSL, que aparecia em operações sem logo própria).
                         html.Img(
-                            src=dashboard.logo if dashboard.logo else "/assets/logo-jsl.png",
+                            src=dashboard.logo,
                             className="dashboard-tv-logo",
-                        ),
+                        ) if dashboard.logo else html.Span(),
                         width="auto",
                     ),
                     dbc.Col(
@@ -258,4 +261,7 @@ def DashboardTemplate(
             ),
         ],
         className="dashboard-operacao-page",
+        # --op-cor disponível pra TODA a página: acentos (aba ativa, títulos de
+        # seção, topo dos cards de gráfico) usam a cor da operação.
+        style={"--op-cor": dashboard.cor} if dashboard.cor else {},
     )

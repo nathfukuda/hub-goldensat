@@ -11,6 +11,13 @@ from flask_session import Session
 
 from components.navbar import Navbar
 from components.footer import Footer
+from components import plotly_template
+
+# Estilo global dos gráficos: registra o template "hub" como default do Plotly,
+# pra que TODA figura (inclusive as montadas à mão em jamef/rastreadores/tags)
+# herde fonte, cores de marca, fundos transparentes e eixos sóbrios sem repetir
+# update_layout. Compatível com assets/theme.js, que reaplica cores no dark.
+plotly_template.registrar()
 
 BASE_DIR = Path(__file__).resolve().parent
 

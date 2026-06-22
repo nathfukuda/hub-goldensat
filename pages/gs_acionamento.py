@@ -85,6 +85,15 @@ _FONT = (
 _GRID = "#F1F3F5"
 _AXIS = "#DEE2E6"
 
+
+def _rgba(hex_cor: str, alpha: float) -> str:
+    """rgba(...) de um hex — pro preenchimento translúcido sob as linhas."""
+    h = (hex_cor or COR_PRIMARY).lstrip("#")
+    if len(h) != 6:
+        h = COR_PRIMARY.lstrip("#")
+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return f"rgba({r}, {g}, {b}, {alpha})"
+
 # Quantos gráficos por tela no modo TV (override do default global; o
 # operacoes.json pode sobrepor por tv_por_pagina). 4 = grade 2×2 confortável
 # (mesmo padrão da Jamef). No modo TV os cards são SEMPRE meia-largura (md=6)
@@ -123,6 +132,24 @@ def _fmt_money(v) -> str:
 
 def _fmt_km(v) -> str:
     return f"{_fmt_int(v)} km"
+
+
+def _fmt_kpi(v) -> str:
+    """Contador COMPACTO pros KPIs: 12.300 → '12,3 mil', 1.234.567 → '1,2 mi'.
+    Abaixo de 1000 fica exato. Barras/tabela seguem com _fmt_int (exato)."""
+    try:
+        n = float(_f(v))
+    except (TypeError, ValueError):
+        return "—"
+    a = abs(n)
+    if a < 1000:
+        return _fmt_int(v)
+    for limite, sufixo in ((1e9, "bi"), (1e6, "mi"), (1e3, "mil")):
+        if a >= limite:
+            q = n / limite
+            s = f"{q:.1f}".rstrip("0").rstrip(".").replace(".", ",")
+            return f"{s} {sufixo}"
+    return _fmt_int(v)
 
 
 # ============================================
@@ -177,17 +204,29 @@ def _layout_fig(fig: go.Figure, *, horizontal: bool = False,
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
         font=dict(family=_FONT, size=12, color="#212529"),
-        hoverlabel=dict(bordercolor=_AXIS),
+        # Tooltip com a cara da marca (fundo branco + borda no dourado do GS).
+        hoverlabel=dict(
+            bgcolor="white",
+            bordercolor=COR_PRIMARY,
+            font=dict(family=_FONT, size=12, color="#212529"),
+        ),
         showlegend=legenda,
         legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0),
     )
+    # Barras arredondadas + rótulo de valor em cinza suave (só barras, mantém
+    # a cor) — mesmo polimento das operações da factory.
+    fig.update_traces(
+        marker_cornerradius=5,
+        textfont_color="#868E96",
+        selector=dict(type="bar"),
+    )
     if horizontal:
         fig.update_yaxes(showgrid=False, automargin=True)
-        fig.update_xaxes(showgrid=True, gridcolor=_GRID, zeroline=False)
+        fig.update_xaxes(showgrid=True, gridcolor=_GRID, griddash="dot", zeroline=False)
     else:
         fig.update_xaxes(showgrid=False, showline=True, linecolor=_AXIS,
                          ticks="outside", tickcolor=_AXIS)
-        fig.update_yaxes(showgrid=True, gridcolor=_GRID, zeroline=False)
+        fig.update_yaxes(showgrid=True, gridcolor=_GRID, griddash="dot", zeroline=False)
     return fig
 
 
@@ -206,12 +245,17 @@ def _fig_linha(itens, campo_x, series) -> go.Figure:
         return _fig_vazia()
     x = [str(i.get(campo_x, "")) for i in itens]
     fig = go.Figure()
+    # Área translúcida só quando há UMA série — com várias, o preenchimento
+    # sobreposto polui. Dá profundidade nas séries únicas.
+    unica = len(series) == 1
     for label, campo, cor, _money in series:
         fig.add_trace(go.Scatter(
             x=x, y=[_f(i.get(campo)) for i in itens],
             mode="lines+markers" if len(x) <= 60 else "lines",
             name=label, line=dict(color=cor, width=2.5),
             marker=dict(size=6, color=cor),
+            fill="tozeroy" if unica else None,
+            fillcolor=_rgba(cor, 0.10) if unica else None,
         ))
     fig.update_layout(hovermode="x unified")
     return _layout_fig(fig, legenda=True)
@@ -247,23 +291,10 @@ def _fig_barras_h(itens, campo_label, campo_valor, cor, *, money=False) -> go.Fi
 
 
 def _fig_donut(itens, campo_label, campo_valor) -> go.Figure:
-    if not itens:
-        return _fig_vazia()
-    labels = [str(i.get(campo_label, "")) for i in itens]
-    valores = [_f(i.get(campo_valor)) for i in itens]
-    fig = go.Figure(go.Pie(
-        labels=labels, values=valores, hole=0.6,
-        marker=dict(colors=_PALETA[:len(labels)]),
-        textinfo="percent", sort=False,
-    ))
-    fig.update_layout(
-        autosize=True, margin=dict(l=8, r=8, t=8, b=8),
-        plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
-        font=dict(family=_FONT, size=12, color="#212529"),
-        showlegend=True,
-        legend=dict(orientation="v", yanchor="middle", y=0.5, x=1.0),
-    )
-    return fig
+    # Antes era um donut (pizza). Agora renderiza BARRA HORIZONTAL — coeso com o
+    # resto do hub (sem gráficos de pizza), na cor dourada da marca. Mantém o
+    # nome/assinatura pra não mexer nas chamadas.
+    return _fig_barras_h(itens, campo_label, campo_valor, COR_PRIMARY)
 
 
 def _fig_agrupada(itens, campo_label, series) -> go.Figure:
@@ -293,9 +324,9 @@ def _render_kpis(kpis: list[KPI], *, tv: bool = False):
 
 def _kpis_admin(r: dict) -> list[KPI]:
     return [
-        KPI("Acionamentos", _fmt_int(r.get("total_acionamentos")),
+        KPI("Acionamentos", _fmt_kpi(r.get("total_acionamentos")),
             icone="bi-flag", cor=COR_PRIMARY),
-        KPI("Concluídos", _fmt_int(r.get("total_concluidos")),
+        KPI("Concluídos", _fmt_kpi(r.get("total_concluidos")),
             icone="bi-check2-circle", cor=COR_VERDE),
         KPI("Faturamento bruto", _fmt_money(r.get("faturamento_bruto")),
             icone="bi-cash-stack", cor=COR_AZUL),
@@ -303,18 +334,18 @@ def _kpis_admin(r: dict) -> list[KPI]:
             icone="bi-people", cor=COR_LARANJA),
         KPI("Lucro total", _fmt_money(r.get("lucro_total")),
             icone="bi-graph-up-arrow", cor=COR_ROXO),
-        KPI("Cancelados", _fmt_int(r.get("total_cancelados")),
+        KPI("Cancelados", _fmt_kpi(r.get("total_cancelados")),
             icone="bi-x-circle", cor=COR_VERMELHO),
     ]
 
 
 def _kpis_comercial(r: dict) -> list[KPI]:
     return [
-        KPI("Clientes", _fmt_int(r.get("total_clientes")),
+        KPI("Clientes", _fmt_kpi(r.get("total_clientes")),
             icone="bi-building", cor=COR_PRIMARY),
-        KPI("Acionamentos", _fmt_int(r.get("total_acionamentos")),
+        KPI("Acionamentos", _fmt_kpi(r.get("total_acionamentos")),
             icone="bi-flag", cor=COR_AZUL),
-        KPI("Concluídos", _fmt_int(r.get("total_concluidos")),
+        KPI("Concluídos", _fmt_kpi(r.get("total_concluidos")),
             icone="bi-check2-circle", cor=COR_VERDE),
         KPI("Faturamento bruto", _fmt_money(r.get("faturamento_bruto")),
             icone="bi-cash-stack", cor=COR_LARANJA),
@@ -327,11 +358,11 @@ def _kpis_comercial(r: dict) -> list[KPI]:
 
 def _kpis_cliente(r: dict) -> list[KPI]:
     return [
-        KPI("Acionamentos", _fmt_int(r.get("total_acionamentos")),
+        KPI("Acionamentos", _fmt_kpi(r.get("total_acionamentos")),
             icone="bi-flag", cor=COR_PRIMARY),
-        KPI("Concluídos", _fmt_int(r.get("total_concluidos")),
+        KPI("Concluídos", _fmt_kpi(r.get("total_concluidos")),
             icone="bi-check2-circle", cor=COR_VERDE),
-        KPI("Aprovados", _fmt_int(r.get("total_aprovados")),
+        KPI("Aprovados", _fmt_kpi(r.get("total_aprovados")),
             icone="bi-hand-thumbs-up", cor=COR_AZUL),
         KPI("Faturamento", _fmt_money(r.get("faturamento_total")),
             icone="bi-cash-stack", cor=COR_LARANJA),

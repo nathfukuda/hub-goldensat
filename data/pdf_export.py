@@ -319,6 +319,7 @@ def _kpi_card(
     total: int = 1,
     largura: float | None = None,
     valor_fs: float | None = None,
+    label_2linhas: bool | None = None,
 ) -> Table:
     """Card de KPI: faixa lateral colorida + fundo tinted + label + valor.
     `total` = nº de KPIs na linha → escala fonte/padding. `largura` =
@@ -351,11 +352,14 @@ def _kpi_card(
     valor_safe = valor_str.replace(" ", "&nbsp;")
     valor_html = f'<font color="{cor_hex}"><b>{valor_safe}</b></font>'
 
-    # Em linhas densas (5+ KPIs) alguns rótulos quebram em 2 linhas — reserva
-    # altura de 2 linhas pro rótulo e alinha o conteúdo ao TOPO, pra os VALORES
-    # de todos os cards ficarem na MESMA altura. Com <=4 KPIs (JSL/Tags) os
-    # rótulos cabem em 1 linha; mantém MIDDLE pra não mudar o visual delas.
-    if total > 4:
+    # Reserva altura de 2 linhas pro rótulo e alinha o conteúdo ao TOPO, pra os
+    # VALORES de todos os cards ficarem na MESMA altura mesmo quando um rótulo
+    # quebra em 2 linhas. Default: ligado quando há 5+ cards na linha; o
+    # chamador pode FORÇAR (label_2linhas=True) no layout multi-linha, onde
+    # rótulos longos como "TRANSPORTADORES ASSEGURADOS" quebram mesmo com 4/lin.
+    if label_2linhas is None:
+        label_2linhas = total > 4
+    if label_2linhas:
         row_heights = [d["tb"] + 2 * d["lbl_lead"] + 1, None]
         valign = "TOP"
     else:
@@ -396,37 +400,56 @@ def _kpis_block(kpis: list[KPI]) -> Table:
     if not kpis:
         return Paragraph("Sem KPIs.", _estilo("meta"))
 
-    # TODOS os KPIs na mesma linha: N colunas EXPLICITAMENTE iguais que
-    # cabem na largura útil. col_w = largura/N; o card interno recebe
-    # col_w − 8 (padding 4+4 da célula externa) para não estourar.
+    # Quebra em várias linhas com no MÁXIMO 4 cards por linha — espremer 8 KPIs
+    # numa linha só deixava cada card com ~2,2cm e quebrava os rótulos no meio
+    # da palavra ("VEÍCULOS ASS / EGURADOS"). Linhas balanceadas: 8→4+4, 7→4+3,
+    # 6→3+3, 5→3+2. Até 4 KPIs continua em UMA linha (JSL/Tags idênticas).
     n = len(kpis)
-    col_w = _LARGURA_KPIS / n
-    largura_card = col_w - 8
-    d = _kpi_dims(n)
+    n_linhas = -(-n // 4)            # teto(n / 4)
+    por_linha = -(-n // n_linhas)    # distribui balanceado entre as linhas
+    multi = n_linhas > 1
 
-    # Fonte uniforme do valor: a MENOR fonte que faz todos os valores
-    # caberem na largura do card. Sem isso, o "Último alarme"
-    # (26/05/2026 12:41) reduzia pra ~9pt e os outros 3 ("443", "1", "1")
-    # ficavam em 22pt — quebrava o padrão visual da linha.
+    # col_w = largura útil / cards-por-linha; card interno recebe col_w − 8
+    # (padding 4+4 da célula externa) para não estourar.
+    col_w = _LARGURA_KPIS / por_linha
+    largura_card = col_w - 8
+    d = _kpi_dims(por_linha)
+
+    # Fonte uniforme do valor: a MENOR fonte que faz TODOS os valores caberem
+    # na largura do card (senão um valor longo reduz só o dele e desequilibra).
     largura_texto = largura_card - (d["lp"] + d["rp"])
     valor_fs = min(
         _fonte_que_cabe(str(k.valor), d["valor"], largura_texto)
         for k in kpis
     )
 
-    cards = [_kpi_card(k, total=n, largura=largura_card, valor_fs=valor_fs) for k in kpis]
-    grid = Table([cards], colWidths=[col_w] * n)
-    grid.setStyle(
-        TableStyle(
-            [
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ("LEFTPADDING", (0, 0), (-1, -1), 4),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-                ("TOPPADDING", (0, 0), (-1, -1), 0),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
-            ]
-        )
-    )
+    # Monta as linhas; a última é completada com células vazias pra manter o
+    # alinhamento das colunas. No layout multi-linha forçamos rótulo de 2
+    # linhas (alinha os valores entre cards mesmo com rótulos de tamanhos
+    # diferentes).
+    linhas = []
+    for i in range(0, n, por_linha):
+        fatia = kpis[i:i + por_linha]
+        cards = [
+            _kpi_card(k, total=por_linha, largura=largura_card,
+                      valor_fs=valor_fs, label_2linhas=multi or None)
+            for k in fatia
+        ]
+        cards += [""] * (por_linha - len(cards))
+        linhas.append(cards)
+
+    estilo = [
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+    ]
+    if multi:
+        # Respiro vertical entre as linhas (todas menos a última).
+        estilo.append(("BOTTOMPADDING", (0, 0), (-1, n_linhas - 2), 8))
+    grid = Table(linhas, colWidths=[col_w] * por_linha)
+    grid.setStyle(TableStyle(estilo))
     return grid
 
 

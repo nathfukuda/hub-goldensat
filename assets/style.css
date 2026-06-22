@@ -639,15 +639,58 @@ body {
 }
 
 .grafico-card {
-    border: 1px solid var(--color-border);
+    /* Mesma linguagem dos KPIs: anel hairline + sombra em camadas, sem borda
+       1px chapada. Eleva no hover. */
+    border: none;
     border-radius: var(--radius-md);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--ring-hairline), var(--shadow-sm);
+    background-color: var(--color-surface);
+    transition: box-shadow 0.18s ease, transform 0.18s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.grafico-card:hover {
+    box-shadow: var(--ring-hairline), var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+/* Faixa lateral fina na cor da operação — assinatura discreta (estilo BI). */
+.grafico-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--op-cor, var(--color-primary));
+}
+
+/* Entrada suave dos KPIs e gráficos nas páginas de operação — fade-up curto.
+   Curto de propósito: o conteúdo re-renderiza a cada filtro, então 0.3s só
+   "assenta" o novo sem cansar. Fora do modo TV (roda sozinho) e respeitando
+   quem pediu menos movimento (prefers-reduced-motion). */
+@keyframes op-fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+body:not(.tv-mode-active) .dashboard-operacao-page .kpi-card,
+body:not(.tv-mode-active) .dashboard-operacao-page .grafico-card {
+    animation: op-fade-up 0.3s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+    body:not(.tv-mode-active) .dashboard-operacao-page .kpi-card,
+    body:not(.tv-mode-active) .dashboard-operacao-page .grafico-card {
+        animation: none;
+    }
 }
 
 .grafico-titulo {
+    font-family: var(--font-family-display);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-semibold);
     color: var(--color-text);
+    /* Tracking levemente negativo: mesma assinatura de heading dos títulos de
+       card (.dashboard-card-titulo) — coesão tipográfica no hub. */
+    letter-spacing: -0.01em;
     margin-bottom: var(--space-1);
 }
 
@@ -1086,11 +1129,13 @@ body.tv-mode-active .dashboard-tv-grafico-card .dash-graph {
 
 /* Tela em grade do modo TV (.tv-page-grade): altura de cada gráfico =
    (viewport - cromo global) / nº de linhas (--tv-grade-rows) MENOS o cromo
-   do próprio card (título + padding). A reserva de 320px é derivada do
-   layout original que cabia (380px p/ 2 linhas → ~272px de cromo global +
-   ~54px por card) com ~50px de folga, pra NÃO cortar a última linha. */
+   do próprio card (título + descrição + padding). Reserva de 420px (era 320):
+   dashboards densos (ex.: Parada Segura, 8 KPIs + descrição em cada card) têm
+   um cromo maior — com 320 a 2ª linha de gráficos estourava o viewport e o
+   eixo X saía da área visível (cortado por overflow:hidden). 420 mantém o
+   layout de 2 linhas (não estica) e ainda cabe sem cortar. */
 body.tv-mode-active .tv-page-grade .dashboard-tv-grafico-card .dash-graph {
-    height: calc((100vh - 320px) / var(--tv-grade-rows, 2) - 54px) !important;
+    height: calc((100vh - 420px) / var(--tv-grade-rows, 2) - 54px) !important;
     min-height: 130px !important;
 }
 
@@ -1260,7 +1305,9 @@ body.tv-mode-active .tv-nav-btn {
 .dashboard-tabs .nav-link.dashboard-tab-active {
     color: var(--color-text) !important;
     background-color: transparent !important;
-    border-bottom: 2px solid var(--color-primary) !important;
+    /* Sublinhado na cor da operação (--op-cor, herdada do wrapper); fora das
+       operações cai no amarelo de marca. */
+    border-bottom: 2px solid var(--op-cor, var(--color-primary)) !important;
 }
 
 
@@ -1417,21 +1464,22 @@ body.tv-mode-active .dashboard-operacao-page .dashboard-filtros-global .dashboar
 
 .kpi-icone {
     font-size: var(--font-size-xl);
-    color: white;
+    /* Cor cheia da op vem inline; este é só o fallback. */
+    color: var(--color-primary);
     line-height: 1;
 }
 
-/* Círculo colorido por trás do ícone — cor vem inline (kpi.cor); fallback
-   é o amarelo Goldensat. */
+/* "Chip" arredondado (squircle) atrás do ícone. Fundo = cor da op em ~15%
+   (vem inline, hex+alpha) e ícone na cor cheia — visual leve, tipo fintech,
+   no lugar do círculo sólido com ícone branco. */
 .kpi-icone-circulo {
     width: 44px;
     height: 44px;
-    border-radius: 50%;
-    background-color: var(--color-primary);
+    border-radius: 13px;
+    background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 /* No TV mode o círculo é menor pra não roubar espaço dos números */
@@ -1513,6 +1561,16 @@ body.tv-mode-active .dashboard-tv-mode .kpi-icone-circulo {
 
 .kpi-variacao-negativa {
     color: var(--color-danger);
+}
+
+/* Mini-sparkline de tendência — SVG (linha + área) vem inline como
+   background-image (data-URI) no style do div, esticado pra preencher. */
+.kpi-spark {
+    height: 30px;
+    margin-top: var(--space-3);
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: 100% 100%;
 }
 
 /* ============================================
@@ -1853,8 +1911,8 @@ body.tv-mode-active .dashboard-tv-mode .kpi-icone-circulo {
 }
 
 .dashboard-card-colorido .dashboard-card-kpis {
-    border-top-color: color-mix(in srgb, var(--dashboard-card-cor) 25%, transparent);
-    border-bottom-color: color-mix(in srgb, var(--dashboard-card-cor) 25%, transparent);
+    /* Painel de stats tingido na cor da op (coeso com o chip do KPI). */
+    background-color: color-mix(in srgb, var(--dashboard-card-cor) 9%, transparent);
 }
 
 .dashboard-card-colorido .dashboard-card-botao {
@@ -1890,9 +1948,11 @@ body.tv-mode-active .dashboard-tv-mode .kpi-icone-circulo {
 .dashboard-card-kpis {
     display: flex;
     gap: var(--space-4);
-    padding: var(--space-3) 0;
-    border-top: 1px solid var(--color-border);
-    border-bottom: 1px solid var(--color-border);
+    padding: var(--space-3);
+    border-radius: var(--radius-sm, 8px);
+    /* Painel de stats com fundo tênue — mesma linguagem do chip suave do KPI,
+       no lugar das linhas duras em cima/embaixo. Agrupa os números num bloco. */
+    background-color: color-mix(in srgb, var(--color-text) 4%, transparent);
 }
 
 .dashboard-card-kpi {
@@ -2257,6 +2317,17 @@ button:focus-visible,
     margin-bottom: var(--space-3);
     display: flex;
     align-items: center;
+}
+
+/* Barrinha vertical na cor da operação antes do título de seção — acento. */
+.dashboard-secao-titulo::before {
+    content: "";
+    width: 4px;
+    height: 1.05em;
+    margin-right: var(--space-2);
+    border-radius: 2px;
+    background: var(--op-cor, var(--color-primary));
+    flex: 0 0 auto;
 }
 
 .dashboard-secao-placeholder {
@@ -2959,11 +3030,12 @@ html[data-theme="dark"],
    ============================================ */
 body.tv-mode-active .tv-page-grupo .dashboard-tv-grafico-card .dash-graph {
     /* Os KPIs de cada painel ficam DENTRO da tela (não fixos no topo). Reserva
-       = cromo global (logos+nav ~130) + KPIs (~90) + folga, dividido pelas
-       linhas. 340 deixa as telas de 1 linha (ex.: Eventos = mapa + barra)
-       preencherem sem buraco, e as de 2 linhas (ex.: Motoristas) ainda cabem.
+       = cromo global (logos+nav) + KPIs + folga, dividido pelas linhas; o
+       MENOS por card cobre o cromo do card (título + descrição). Subi de
+       340/36 → 380/52 porque painéis de 2 linhas (Empresa 3×2, Motoristas 2×2)
+       com a barra de KPIs estavam estourando o viewport e cortando embaixo.
        O nome do painel vai pro título do topo (tv_paginacao.js), sem ocupar
        espaço aqui. */
-    height: calc((100vh - 340px) / var(--tv-grade-rows, 2) - 36px) !important;
+    height: calc((100vh - 380px) / var(--tv-grade-rows, 2) - 52px) !important;
     min-height: 140px !important;
 }

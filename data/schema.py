@@ -24,6 +24,12 @@ class KPI:
     # atrasado). Desligado por default — só estados acionáveis chamam
     # atenção. Setado em components/kpis_globais.py:_saude_resumo.
     marker_alarm: bool = False
+    # Valor exato (sem compactar) pro tooltip — ex.: valor="12,3 mil",
+    # valor_titulo="12.300". None quando o display já é o exato.
+    valor_titulo: str | None = None
+    # Série de tendência (números) pro mini-sparkline dentro do card. None =
+    # sem sparkline. Calculada por data/metricas.py quando há coluna de data.
+    sparkline: list[float] | None = None
 
 
 @dataclass
