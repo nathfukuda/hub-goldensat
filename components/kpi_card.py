@@ -80,18 +80,8 @@ def KPICard(kpi: KPI):
         valor_node,
     ]
 
-    # Mini-sparkline de tendência (linha + área na cor do KPI).
-    if kpi.sparkline and len(kpi.sparkline) >= 2:
-        body.append(
-            html.Div(
-                className="kpi-spark",
-                style={
-                    "backgroundImage":
-                        f"url(\"{_sparkline_datauri(kpi.sparkline, kpi.cor)}\")",
-                },
-            )
-        )
-
+    # Variação vs o período anterior (seta ↑/↓ + % + "vs anterior"). Vem logo
+    # abaixo do valor; o sparkline (tendência) fica por baixo.
     if kpi.variacao is not None:
         positivo = kpi.variacao >= 0
         seta = "bi-arrow-up-short" if positivo else "bi-arrow-down-short"
@@ -101,8 +91,22 @@ def KPICard(kpi: KPI):
                 [
                     html.I(className=f"bi {seta}"),
                     html.Span(f"{kpi.variacao:+.1f}%"),
+                    html.Span("vs anterior", className="kpi-variacao-ref"),
                 ],
                 className=f"kpi-variacao {classe}",
+                title="Variação vs o período anterior",
+            )
+        )
+
+    # Mini-sparkline de tendência (linha + área na cor do KPI).
+    if kpi.sparkline and len(kpi.sparkline) >= 2:
+        body.append(
+            html.Div(
+                className="kpi-spark",
+                style={
+                    "backgroundImage":
+                        f"url(\"{_sparkline_datauri(kpi.sparkline, kpi.cor)}\")",
+                },
             )
         )
 

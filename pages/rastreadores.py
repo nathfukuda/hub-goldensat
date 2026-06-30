@@ -39,7 +39,7 @@ from components.exportar_excel import BotaoExportarExcel
 from data.excel_export import to_xlsx_bytes, nome_arquivo
 from components.exportar_pdf import BotaoExportarPDF, running_pdf
 from components.atualizar_btn import BotaoAtualizar
-from data import cache, page_data
+from data import cache, page_data, metricas
 from data.pdf_export import gerar_pdf_dashboard
 from data.schema import KPI
 from auth import cliente_autenticado, is_admin
@@ -163,12 +163,17 @@ def _kpis(df: pd.DataFrame) -> list[KPI]:
     bat_min = bat.min()  # menor bateria real (sentinela 0 já é NaN)
     bat_min_txt = "—" if pd.isna(bat_min) else f"{int(round(bat_min))}%"
 
+    # Tendência (sparkline + variação) ao longo de "Hora". Só nos KPIs que viram
+    # série naturalmente: volume e temperatura média. Mín/máx/bateria são
+    # extremos e frio/calor são limiares numéricos — sem tendência simples.
+    sp_tot, var_tot = metricas.tendencia_kpi(df, "Hora", "contagem")
+    sp_med, var_med = metricas.tendencia_kpi(df, "Hora", "media", "TEMPERATURA")
     return [
         KPI(label="Total de registros", valor=_n(total),
-            icone="bi-collection", cor=COR_PRIMARIA),
+            icone="bi-collection", cor=COR_PRIMARIA, sparkline=sp_tot, variacao=var_tot),
         KPI(label="Temperatura média",
             valor=_temp(temp.mean()),
-            icone="bi-thermometer-half", cor=COR_AZUL),
+            icone="bi-thermometer-half", cor=COR_AZUL, sparkline=sp_med, variacao=var_med),
         KPI(label="Temperatura mínima",
             valor=_temp(temp.min()),
             icone="bi-thermometer-snow", cor=COR_AZUL_CLARO),

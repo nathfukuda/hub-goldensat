@@ -2360,6 +2360,19 @@ button:focus-visible,
     align-items: center;
 }
 
+/* Filtros na COR DA OPERAÇÃO. Os controles do Dash 4 (dcc.Dropdown,
+   dcc.DatePicker) leem tokens internos --Dash-*; apontando o "Interactive"
+   pra --op-cor, o foco/selecionado/hover dos filtros (e os dias escolhidos no
+   date-picker) seguem a cor de cada operação — coeso com o resto do hub, sem
+   mirar cada classe interna do componente. */
+.dashboard-operacao-page {
+    --Dash-Fill-Interactive-Strong: var(--op-cor, var(--color-primary));
+    --Dash-Fill-Interactive-Weak:
+        color-mix(in srgb, var(--op-cor, var(--color-primary)) 14%, transparent);
+    --Dash-Fill-Primary-Hover:
+        color-mix(in srgb, var(--op-cor, var(--color-primary)) 8%, transparent);
+}
+
 /* ============================================
    Modal de permissões de dados (stepper 3 etapas)
    ============================================ */
@@ -3038,4 +3051,108 @@ body.tv-mode-active .tv-page-grupo .dashboard-tv-grafico-card .dash-graph {
        espaço aqui. */
     height: calc((100vh - 380px) / var(--tv-grade-rows, 2) - 52px) !important;
     min-height: 140px !important;
+}
+
+/* ============================================
+   Estado vazio dos gráficos (filtro sem resultado)
+   ============================================ */
+.op-vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: var(--space-8) var(--space-4);
+    gap: var(--space-1);
+    color: var(--color-text-muted);
+    background-color: var(--color-surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--ring-hairline), var(--shadow-sm);
+}
+
+.op-vazio-icone {
+    font-size: 2rem;
+    margin-bottom: var(--space-2);
+    color: color-mix(in srgb, var(--op-cor, var(--color-primary)) 70%, var(--color-text-muted));
+}
+
+.op-vazio-titulo {
+    font-family: var(--font-family-display);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+}
+
+.op-vazio-sub {
+    font-size: var(--font-size-sm);
+}
+
+/* ============================================
+   Acabamento global — scrollbar fina + transições nos botões
+   ============================================ */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    border-radius: 8px;
+    /* borda transparente + clip = "pílula" fina com respiro nas laterais. */
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-text-muted);
+    background-clip: content-box;
+}
+
+/* Botões: hover/active suaves (feedback "app"). O leve press no :active dá
+   resposta tátil sem exagero. */
+.btn {
+    transition: background-color 0.15s ease, border-color 0.15s ease,
+                color 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn:active {
+        transform: none;
+    }
+}
+
+/* "vs anterior" ao lado da variação — discreto, não herda o verde/vermelho. */
+.kpi-variacao-ref {
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-regular);
+    margin-left: 2px;
+}
+
+/* ============================================
+   Acessibilidade — foco de teclado visível (WCAG 2.2)
+   ============================================
+   :focus-visible aparece SÓ na navegação por teclado (Tab), não no clique de
+   mouse — anel na cor da operação, claro e consistente em links/botões/abas/
+   filtros. Sem isto, quem navega por teclado se perde. */
+:focus-visible {
+    outline: 2px solid var(--op-cor, var(--color-primary));
+    outline-offset: 2px;
+    border-radius: 3px;
+}
+
+/* Tira o outline do browser quando o foco NÃO é de teclado (ex.: clique). */
+:focus:not(:focus-visible) {
+    outline: none;
 }

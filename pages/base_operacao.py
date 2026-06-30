@@ -173,7 +173,20 @@ def render_graficos(specs, df, cor=None, prefix=None, df_base=None):
                 lg=6, xs=12,
             )
         )
-    return dbc.Row(cards, className="g-3") if cards else None
+    if cards:
+        return dbc.Row(cards, className="g-3")
+    # Nenhum gráfico com dados (ex.: filtro estreito demais) → estado vazio
+    # cuidado, em vez de um espaço em branco.
+    return html.Div(
+        [
+            html.I(className="bi bi-bar-chart-line op-vazio-icone"),
+            html.Div("Sem dados para os filtros selecionados",
+                     className="op-vazio-titulo"),
+            html.Div("Ajuste o período ou os filtros para ver os gráficos.",
+                     className="op-vazio-sub"),
+        ],
+        className="op-vazio",
+    )
 
 
 def render_figuras(specs, df, cor=None):

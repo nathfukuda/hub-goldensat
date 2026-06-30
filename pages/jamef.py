@@ -36,7 +36,7 @@ from components.exportar_excel import BotaoExportarExcel
 from data.excel_export import to_xlsx_bytes, nome_arquivo
 from components.exportar_pdf import BotaoExportarPDF, running_pdf
 from components.atualizar_btn import BotaoAtualizar
-from data import cache, page_data
+from data import cache, page_data, metricas
 from data.pdf_export import gerar_pdf_dashboard
 from data.schema import KPI
 from auth import cliente_autenticado, is_admin
@@ -145,17 +145,25 @@ def _fmt(v, sufixo: str = "") -> str:
 # ============================================
 
 def _kpis(df: pd.DataFrame) -> list[KPI]:
+    # Sparkline + variação por KPI (tendência ao longo da coluna de data "data").
+    def t(tipo, col=None):
+        return metricas.tendencia_kpi(df, "data", tipo, col)
+    sp_m, var_m = t("contagem")
+    sp_km, var_km = t("soma", "km")
+    sp_h, var_h = t("soma", "horas")
+    sp_he, var_he = t("soma", "horas_extras")
+    sp_ke, var_ke = t("soma", "km_extras")
     return [
         KPI(label="Total de Missões", valor=_fmt_int(len(df)),
-            icone="bi-flag", cor=COR_JAMEF),
+            icone="bi-flag", cor=COR_JAMEF, sparkline=sp_m, variacao=var_m),
         KPI(label="Total de KM", valor=_fmt(_num(df["km"]).sum(), " km"),
-            icone="bi-speedometer2", cor=COR_AZUL),
+            icone="bi-speedometer2", cor=COR_AZUL, sparkline=sp_km, variacao=var_km),
         KPI(label="Total de Horas", valor=_fmt(_num(df["horas"]).sum(), " h"),
-            icone="bi-clock-history", cor=COR_VERDE),
+            icone="bi-clock-history", cor=COR_VERDE, sparkline=sp_h, variacao=var_h),
         KPI(label="Horas Extras", valor=_fmt(_num(df["horas_extras"]).sum(), " h"),
-            icone="bi-hourglass-split", cor=COR_LARANJA),
+            icone="bi-hourglass-split", cor=COR_LARANJA, sparkline=sp_he, variacao=var_he),
         KPI(label="KM Extras", valor=_fmt(_num(df["km_extras"]).sum(), " km"),
-            icone="bi-plus-circle", cor=COR_ROXO),
+            icone="bi-plus-circle", cor=COR_ROXO, sparkline=sp_ke, variacao=var_ke),
     ]
 
 

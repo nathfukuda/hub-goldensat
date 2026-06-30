@@ -81,12 +81,12 @@ def Table(
             },
             {
                 "if": {"state": "active"},
-                "backgroundColor": "color-mix(in srgb, var(--color-primary) 18%, var(--color-surface))",
-                "border": "1px solid var(--color-primary)",
+                "backgroundColor": "color-mix(in srgb, var(--op-cor, var(--color-primary)) 18%, var(--color-surface))",
+                "border": "1px solid var(--op-cor, var(--color-primary))",
             },
             {
                 "if": {"state": "selected"},
-                "backgroundColor": "color-mix(in srgb, var(--color-primary) 14%, var(--color-surface))",
+                "backgroundColor": "color-mix(in srgb, var(--op-cor, var(--color-primary)) 14%, var(--color-surface))",
             },
         ] + [
             # Colunas técnicas (GUID, MAC, etc.) em fonte monoespaçada — o
@@ -124,7 +124,7 @@ def Table(
             # competir, dando feedback "qual linha o olho está".
             {
                 "selector": ".dash-spreadsheet-inner tr:hover td.dash-cell",
-                "rule": "background-color: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)) !important;",
+                "rule": "background-color: color-mix(in srgb, var(--op-cor, var(--color-primary)) 8%, var(--color-surface)) !important;",
             },
             # Botões de paginação: menos "Bootstrap padrão", mais coerentes.
             {
@@ -137,7 +137,7 @@ def Table(
             },
             {
                 "selector": ".previous-page:hover, .next-page:hover, .first-page:hover, .last-page:hover",
-                "rule": "color: var(--color-primary) !important;",
+                "rule": "color: var(--op-cor, var(--color-primary)) !important;",
             },
         ],
     }

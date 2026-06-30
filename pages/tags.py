@@ -10,6 +10,7 @@ internamente. IDs/callbacks usam o prefixo "tags-".
 import pandas as pd
 
 from data.schema import KPI
+from data import metricas
 from pages.base_operacao import fallback_operacao, make_operacao_page
 
 
@@ -186,10 +187,18 @@ def _compute_kpis_tags(df) -> list[KPI]:
             dias = (pd.Timestamp.now(tz="UTC") - dt).dt.days
             idade_media = _fmt_int(int(round(dias.mean())))
 
+    # Sparkline + variação por KPI (tendência ao longo de "Criado em"). A idade
+    # média não tem tendência útil (só cresce), fica sem.
+    sp_t, var_t = metricas.tendencia_kpi(df, "Criado em", "contagem")
+    sp_c, var_c = metricas.tendencia_kpi(df, "Criado em", "nao_nulo", "Rótulo")
+    sp_o, var_o = metricas.tendencia_kpi(df, "Criado em", "unicos", "Rótulo")
     return [
-        KPI(label="Total de tags", valor=_fmt_int(total), icone="bi-upc-scan", cor=_CORES["total"]),
-        KPI(label="Com rótulo", valor=_fmt_int(com), icone="bi-tag-fill", cor=_CORES["com"]),
-        KPI(label="Operadores distintos", valor=_fmt_int(operadores), icone="bi-people-fill", cor=_CORES["operadores"]),
+        KPI(label="Total de tags", valor=_fmt_int(total), icone="bi-upc-scan",
+            cor=_CORES["total"], sparkline=sp_t, variacao=var_t),
+        KPI(label="Com rótulo", valor=_fmt_int(com), icone="bi-tag-fill",
+            cor=_CORES["com"], sparkline=sp_c, variacao=var_c),
+        KPI(label="Operadores distintos", valor=_fmt_int(operadores), icone="bi-people-fill",
+            cor=_CORES["operadores"], sparkline=sp_o, variacao=var_o),
         KPI(label="Idade média (dias)", valor=idade_media, icone="bi-clock-history", cor=_CORES["idade"]),
     ]
 

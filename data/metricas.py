@@ -250,10 +250,10 @@ def _cor_semaforo(valor: str, spec: dict):
     return spec.get("cor") or None
 
 
-def _sparkline_metrica(df, spec, date_col):
-    """Série de tendência (lista de números) da métrica ao longo do tempo, pro
-    mini-sparkline. Agrupa pela coluna de DATA da operação — por dia (span até
-    ~45d) ou por mês. Só pros tipos que viram série naturalmente; senão None."""
+def _serie_metrica(df, spec, date_col):
+    """Série temporal da métrica (pandas Series indexada por Period), pro
+    mini-sparkline E pra variação. Agrupa pela coluna de DATA — por dia (span
+    até ~45d) ou por mês. Só pros tipos que viram série; senão None."""
     if df is None or df.empty or not date_col or date_col not in df.columns:
         return None
     tipo = spec.get("tipo", "contagem")
@@ -290,17 +290,56 @@ def _sparkline_metrica(df, spec, date_col):
             serie = n.groupby(chave).sum() if tipo == "soma" else n.groupby(chave).mean()
     except Exception:
         return None
-    vals = [float(v) for v in serie.sort_index().dropna().values]
+    serie = serie.sort_index().dropna()
+    return serie if len(serie) >= 2 else None
+
+
+def _variacao_da_serie(serie):
+    """Variação % do último período vs o anterior. Se o último período é o
+    ATUAL (contém hoje), ele pode estar incompleto — então compara os dois
+    períodos COMPLETOS anteriores, pra não mostrar uma "queda" falsa. None se
+    não der pra calcular (poucos pontos, base zero)."""
+    vals = [float(v) for v in serie.values]
     if len(vals) < 2:
         return None
-    return vals[-24:]   # últimos ~24 pontos bastam pra forma da tendência
+    try:
+        ultimo = serie.index[-1]
+        agora = pd.Timestamp.now()
+        atual_incompleto = ultimo.start_time <= agora <= ultimo.end_time
+    except Exception:
+        atual_incompleto = False
+    if atual_incompleto and len(vals) >= 3:
+        atual, anterior = vals[-2], vals[-3]
+    else:
+        atual, anterior = vals[-1], vals[-2]
+    if anterior == 0:
+        return None
+    return round((atual - anterior) / anterior * 100, 1)
+
+
+def tendencia_kpi(df, date_col, tipo, coluna=None, valor=None):
+    """(sparkline, variacao) pra um KPI montado em CÓDIGO (páginas bespoke como
+    Rastreadores / Tags / Jamef). Espelha o motor declarativo, mas com
+    parâmetros explícitos em vez de um spec. `tipo`: contagem | soma | media |
+    unicos | nao_nulo | contagem_cond. Devolve (None, None) se não der série."""
+    spec = {"tipo": tipo}
+    if coluna:
+        spec["coluna"] = coluna
+    if valor is not None:
+        spec["valor"] = valor
+    serie = _serie_metrica(df, spec, date_col)
+    if serie is None:
+        return None, None
+    vals = [float(v) for v in serie.values][-24:]
+    return vals, _variacao_da_serie(serie)
 
 
 def computar_metricas(
     df: "pd.DataFrame | None", specs: list[dict], date_col: str | None = None
 ) -> list[KPI]:
     """Cada spec de métrica vira um KPI card. Coluna ausente / sem dados → '—'.
-    `date_col` (opcional): habilita o mini-sparkline de tendência."""
+    `date_col` (opcional): habilita o mini-sparkline de tendência e a variação
+    período-a-período (seta ↑/↓)."""
     kpis: list[KPI] = []
     for spec in specs or []:
         if spec.get("tipo") not in _METRICA_TIPOS_VALIDOS:
@@ -309,6 +348,9 @@ def computar_metricas(
         if not label:
             continue
         valor, titulo = _valor_metrica(df, spec)
+        serie = _serie_metrica(df, spec, date_col) if date_col else None
+        sparkline = [float(v) for v in serie.values][-24:] if serie is not None else None
+        variacao = _variacao_da_serie(serie) if serie is not None else None
         kpis.append(
             KPI(
                 label=label,
@@ -316,7 +358,8 @@ def computar_metricas(
                 valor_titulo=titulo if (titulo and titulo != valor) else None,
                 icone=spec.get("icone") or "bi-graph-up",
                 cor=_cor_semaforo(valor, spec),
-                sparkline=_sparkline_metrica(df, spec, date_col),
+                sparkline=sparkline,
+                variacao=variacao,
             )
         )
     return kpis
