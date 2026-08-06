@@ -16,7 +16,7 @@ from data.dashboards import DASHBOARDS
 from data.mocks import MockDataSource
 from data.readers import DATA_DIR
 from data.source import FileDataSource
-from data import api_config, cache, db_config, ingest_api, ingest_waker, ingestao_historico, ingestao_saude, saude, upload_validation
+from data import api_config, cache, db_config, ingest_api, ingest_gscontroller, ingest_intnestle, ingest_waker, ingestao_historico, ingestao_saude, saude, upload_validation
 from auth import is_admin
 
 logger = logging.getLogger(__name__)
@@ -352,6 +352,10 @@ def _rodar_ingestao_agora(_n_clicks, btn_id):
         # no .env), grava no histórico SQLite compartilhado com o worker.
         if nome in ingest_waker.fontes():
             ingest_waker.ingerir_por_nome(nome)
+        elif nome in ingest_gscontroller.fontes():
+            ingest_gscontroller.ingerir_por_nome(nome)
+        elif nome in ingest_intnestle.fontes():
+            ingest_intnestle.ingerir_por_nome(nome)
         else:
             ingest_api.ingerir_api(nome)
     except Exception:
@@ -371,7 +375,10 @@ def _painel_ingestao():
     configs = api_config.carregar()
     # Fontes Waker entram como cards próprios (cfg mínimo só com o nome). A
     # saúde vem do histórico SQLite — compartilhado com o worker que ingere.
-    configs = list(configs) + [{"nome": n} for n in ingest_waker.fontes()]
+    configs = list(configs) + [
+        {"nome": n} for n in
+        ingest_waker.fontes() + ingest_gscontroller.fontes() + ingest_intnestle.fontes()
+    ]
     if not configs:
         return None
 

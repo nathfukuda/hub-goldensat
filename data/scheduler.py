@@ -19,7 +19,7 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-from data import ingest_api, ingest_waker, ingestao_saude
+from data import ingest_api, ingest_gscontroller, ingest_intnestle, ingest_waker, ingestao_saude
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +37,8 @@ def _loop() -> None:
         try:
             ingest_api.ingerir_todas()
             ingest_waker.ingerir_todas_waker()
+            ingest_gscontroller.ingerir_todas_gsc()
+            ingest_intnestle.ingerir_todas_int()
         except Exception:
             # Defensive: cada ingerir_todas já isola por fonte, mas se algo
             # explodir além disso (importerror, etc.) o loop não pode morrer.

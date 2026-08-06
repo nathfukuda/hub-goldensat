@@ -1,0 +1,85 @@
+/* Ajustes do modo TV (aba Visualização em tela cheia) da operação Carrefour.
+   Escopo isolado por classes próprias (.carrefour-*), pra não afetar as
+   operações declarativas que já têm tratamento de TV. Mesmo padrão da
+   Nestlé — Legado (assets/nestle_legado.css). */
+
+/* A barra de filtros do Carrefour não tem o "resumo compacto" do template
+   declarativo — então, no telão, escondemos a barra inteira em vez de mostrar
+   os dropdowns crus. O período selecionado na aba Dashboards continua valendo. */
+body.tv-mode-active .carrefour-filtros {
+    display: none !important;
+}
+
+/* A CSS base do TV reserva ~420px de "cromo" na altura dos gráficos. A nossa
+   página esconde os filtros no TV, então essa reserva sobra e deixa um vazio.
+   Reduzimos pra os gráficos ocuparem a tela. Escopo .carrefour-tv vence a base. */
+body.tv-mode-active .carrefour-tv .tv-page-grade .dashboard-tv-grafico-card .dash-graph {
+    /* +50px de reserva vs. antes, pra o título da seção (ver .tv-page-titulo). */
+    height: calc((100vh - 250px) / var(--tv-grade-rows, 2) - 46px) !important;
+    min-height: 140px !important;
+}
+
+/* Título da tela do telão — qual dashboard está sendo exibido (acionamentos /
+   iscas / rastreadores). Barra com a cor da operação. */
+.carrefour-tv .tv-page-titulo {
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    color: #004E9F;
+    font-size: 1.05rem;
+    padding-bottom: 0.35rem;
+    margin-bottom: 0.6rem;
+    border-bottom: 2px solid #004E9F;
+}
+.carrefour-tv .tv-page-titulo-num {
+    color: #6C757D;
+    font-weight: 600;
+    margin-left: 0.4rem;
+    font-size: 0.85em;
+}
+body.tv-mode-active .carrefour-tv .tv-page-titulo {
+    font-size: 1.6rem;   /* maior no telão */
+}
+
+body.tv-mode-active .carrefour-tv .dashboard-tv-kpis {
+    margin-bottom: 0.75rem !important;
+}
+
+/* Seletor de operação (UF: Todos / RJ / SP) — vira um botão segmentado no lugar
+   dos radios soltos. Escopo por .carrefour-uf-seletor. */
+.carrefour-uf-seletor {
+    display: inline-flex;
+    border: 1px solid #C9D3DF;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+}
+.carrefour-uf-seletor .form-check {
+    margin: 0;
+    padding: 0;
+    display: flex;
+}
+.carrefour-uf-seletor .form-check + .form-check {
+    border-left: 1px solid #C9D3DF;
+}
+.carrefour-uf-seletor .form-check-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.carrefour-uf-seletor .form-check-label {
+    padding: 6px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #495057;
+    transition: background 0.15s, color 0.15s;
+    user-select: none;
+}
+.carrefour-uf-seletor .form-check-label:hover {
+    background: #EAF1F9;
+}
+.carrefour-uf-seletor .form-check-input:checked + .form-check-label {
+    background: #004E9F;
+    color: #fff;
+}

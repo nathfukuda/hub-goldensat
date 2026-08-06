@@ -38,8 +38,69 @@ def _kpis_tags(df: pd.DataFrame) -> list[KPI]:
     ]
 
 
+def _kpis_nestle_legado(df: pd.DataFrame) -> list[KPI]:
+    """KPIs compactos do card da Nestlé — Legado (grid internacional / INT).
+    Espelha os KPIs-chave de pages/nestle_legado.py, enxuto pra home."""
+    from data import nestle_clean
+
+    tem = "status_operacao" in df.columns
+
+    def cnt(status: str) -> int:
+        return int((df["status_operacao"] == status).sum()) if tem else 0
+
+    # Em estoque nas fazendas = "Estoque Cliente" só de fazendas de verdade.
+    est = df[df["status_operacao"] == "Estoque Cliente"] if tem else df.iloc[0:0]
+    est_faz = len(nestle_clean.so_fazendas(nestle_clean.limpar(est)))
+
+    return [
+        KPI(label="Em estoque na Golden Sat", valor=_formatar_num(cnt("Equipamento na Base")),
+            icone="bi-box-seam", cor="#16A34A"),
+        KPI(label="Em estoque nas fazendas", valor=_formatar_num(est_faz),
+            icone="bi-tree", cor="#16A34A"),
+        KPI(label="Em trânsito", valor=_formatar_num(cnt("Em viagem")),
+            icone="bi-truck", cor="#0B5FA5"),
+        KPI(label="Aguardando reversa", valor=_formatar_num(cnt("Retirado, Ag. Envio")),
+            icone="bi-hourglass-split", cor="#0B5FA5"),
+    ]
+
+
+def _kpis_carrefour(df: pd.DataFrame) -> list[KPI]:
+    """KPIs compactos do card do Carrefour (acionamentos + iscas).
+    Espelha os KPIs-chave de pages/carrefour.py, enxuto pra home."""
+    total = len(df)
+    sla = pd.to_numeric(df.get("sla_min"), errors="coerce").dropna() if "sla_min" in df.columns else pd.Series(dtype=float)
+    sla_med = int(round(sla.mean())) if len(sla) else None
+    rotas = 0
+    if {"origem", "destino"}.issubset(df.columns):
+        rotas = df.dropna(subset=["origem", "destino"]).groupby(["origem", "destino"]).ngroups
+
+    # Rastreadores no GRID = a frota (fonte RASTREADOR na base de dispositivos,
+    # arquivo irmão). As iscas (fonte NOVO) ficaram fora — não vão pro cliente.
+    grid_rastr = 0
+    try:
+        from pathlib import Path
+        iscas_path = Path(__file__).resolve().parent / "raw" / "carrefour_iscas.csv"
+        if iscas_path.is_file():
+            disp = pd.read_csv(iscas_path, encoding="utf-8-sig")
+            grid_rastr = int((disp.get("fonte") == "RASTREADOR").sum()) if "fonte" in disp else len(disp)
+    except Exception:
+        grid_rastr = 0
+
+    cor = "#004E9F"
+    cor_sla = "#16A34A" if (sla_med or 0) <= 45 else ("#D97706" if (sla_med or 0) <= 90 else "#DC2626")
+    return [
+        KPI(label="Acionamentos", valor=_formatar_num(total), icone="bi-broadcast-pin", cor=cor),
+        KPI(label="SLA médio", valor=(f"{sla_med} min" if sla_med is not None else "—"),
+            icone="bi-stopwatch", cor=cor_sla),
+        KPI(label="Rotas distintas", valor=_formatar_num(rotas), icone="bi-signpost-split", cor=cor),
+        KPI(label="Rastreadores no GRID", valor=_formatar_num(grid_rastr), icone="bi-cpu", cor=cor),
+    ]
+
+
 KPI_BUILDERS: dict[str, Callable[[pd.DataFrame], list[KPI]]] = {
     "tags": _kpis_tags,
+    "nestle-legado": _kpis_nestle_legado,
+    "carrefour": _kpis_carrefour,
 }
 
 

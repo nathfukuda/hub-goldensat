@@ -23,3 +23,5 @@ def registrar() -> None:
 def ultima() -> "datetime | None":
     with _lock:
         return _ultima
+
+

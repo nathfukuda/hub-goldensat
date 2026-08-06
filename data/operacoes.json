@@ -1121,5 +1121,182 @@
     "grupo": null,
     "tv_por_pagina": null,
     "tv_rotacao_segundos": null
+  },
+  {
+    "id": "nestle",
+    "titulo": "Nestlé — GS Controller",
+    "descricao": "Rastreamento logístico Nestlé (fonte nova, GS Controller) — viagens, equipamentos e grid.",
+    "categoria": "Operacional",
+    "url": "/dashboards/nestle",
+    "kpis": [],
+    "status": "ativo",
+    "url_externo": null,
+    "cor": "#706050",
+    "logo": "/assets/logos/nestle.png",
+    "aba": null,
+    "metricas": [],
+    "graficos": [],
+    "graficos_visiveis": [],
+    "token": "ee0a91d9cfb045a9bf5ce1251b2d1607",
+    "senha_hash": null,
+    "acesso_ativo": false,
+    "grupo": null,
+    "tv_por_pagina": null,
+    "tv_rotacao_segundos": null
+  },
+  {
+    "id": "nestle-legado",
+    "titulo": "Nestlé — Legado",
+    "descricao": "Grid internacional da Nestlé (sistema legado / INT) — informações antigas.",
+    "categoria": "Operacional",
+    "url": "/dashboards/nestle-legado",
+    "kpis": [],
+    "status": "ativo",
+    "url_externo": null,
+    "cor": "#706050",
+    "logo": "/assets/logos/nestle-legado.png",
+    "aba": null,
+    "metricas": [],
+    "graficos": [],
+    "graficos_visiveis": [],
+    "token": "3f3770257d1b4868b44cdd3809c12f7c",
+    "senha_hash": "$2b$12$VpZg6k0lCbM4jOV4ZJqIkeZ6v23.QRA9IrKBPNYoEJOOJRXCAiCsG",
+    "acesso_ativo": true,
+    "grupo": null,
+    "tv_por_pagina": null,
+    "tv_rotacao_segundos": null
+  },
+  {
+    "id": "carrefour",
+    "titulo": "Carrefour",
+    "descricao": "Acionamentos da operação Carrefour (RJ/SP) — SLA, rotas mais perigosas, mapa de calor e frota rastreada.",
+    "categoria": "Operacional",
+    "url": "/dashboards/carrefour",
+    "kpis": [],
+    "status": "ativo",
+    "url_externo": null,
+    "cor": "#004E9F",
+    "logo": "/assets/logos/carrefour.svg",
+    "aba": null,
+    "metricas": [
+      {
+        "label": "Total de viagens",
+        "tipo": "contagem",
+        "coluna": "",
+        "valor": "",
+        "icone": "bi-truck",
+        "cor": "#004E9F"
+      },
+      {
+        "label": "Km total",
+        "tipo": "soma",
+        "coluna": "km_total",
+        "valor": "",
+        "icone": "bi-signpost-2",
+        "cor": "#004E9F"
+      },
+      {
+        "label": "Km médio por viagem",
+        "tipo": "media",
+        "coluna": "km_total",
+        "valor": "",
+        "icone": "bi-speedometer2",
+        "cor": "#6C757D"
+      },
+      {
+        "label": "Motoristas",
+        "tipo": "unicos",
+        "coluna": "motorista",
+        "valor": "",
+        "icone": "bi-person-badge",
+        "cor": "#004E9F"
+      },
+      {
+        "label": "Origens",
+        "tipo": "unicos",
+        "coluna": "origem",
+        "valor": "",
+        "icone": "bi-geo-alt",
+        "cor": "#6C757D"
+      },
+      {
+        "label": "Destinos",
+        "tipo": "unicos",
+        "coluna": "destino",
+        "valor": "",
+        "icone": "bi-geo",
+        "cor": "#004E9F"
+      },
+      {
+        "label": "Dias de operação",
+        "tipo": "dias_distintos",
+        "coluna": "data",
+        "valor": "",
+        "icone": "bi-calendar-week",
+        "cor": "#6C757D"
+      }
+    ],
+    "graficos": [
+      {
+        "id": "g1",
+        "titulo": "Viagens por mês",
+        "kind": "serie_mensal",
+        "coluna": "data",
+        "top": 12
+      },
+      {
+        "id": "g2",
+        "titulo": "Viagens por dia da semana",
+        "kind": "dias_semana",
+        "coluna": "data",
+        "top": 10
+      },
+      {
+        "id": "g3",
+        "titulo": "Top origens",
+        "kind": "distribuicao",
+        "coluna": "origem",
+        "top": 12,
+        "orientacao": "h"
+      },
+      {
+        "id": "g4",
+        "titulo": "Top destinos",
+        "kind": "distribuicao",
+        "coluna": "destino",
+        "top": 12,
+        "orientacao": "h"
+      },
+      {
+        "id": "g5",
+        "titulo": "Top motoristas",
+        "kind": "distribuicao",
+        "coluna": "motorista",
+        "top": 12,
+        "orientacao": "h"
+      },
+      {
+        "id": "g6",
+        "titulo": "Viagens por operação",
+        "kind": "distribuicao",
+        "coluna": "operacao",
+        "top": 5,
+        "orientacao": "h"
+      }
+    ],
+    "graficos_visiveis": [
+      "g1",
+      "g2",
+      "g3",
+      "g4",
+      "g5",
+      "g6"
+    ],
+    "token": "1f79de9e6d0b4245be9a267f36abdc9c",
+    "senha_hash": "$2b$12$kzM/KybsBFeQD8TtlOfH9eUTj5v3l4g/7gn0Egav0QSmkQApoK7qO",
+    "acesso_ativo": true,
+    "grupo": null,
+    "tv_por_pagina": null,
+    "tv_rotacao_segundos": null
   }
 ]

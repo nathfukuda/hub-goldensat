@@ -1,0 +1,26 @@
+/* Ajustes do modo TV (aba Visualização em tela cheia) da operação
+   Nestlé — Legado. Escopo isolado por classes próprias (.nestle-legado-*),
+   pra não afetar as operações declarativas que já têm tratamento de TV. */
+
+/* A barra de filtros da Nestlé não tem o "resumo compacto" que o template
+   declarativo mostra no TV — então, em vez de exibir os dropdowns crus no
+   telão, escondemos a barra inteira no modo TV. O período fica valendo
+   (o filtro selecionado na aba Dashboards continua aplicado). */
+body.tv-mode-active .nestle-legado-filtros {
+    display: none !important;
+}
+
+/* A CSS compartilhada do TV reserva 420px de "cromo" (barra de logos +
+   filtros + KPIs) na altura dos gráficos. A nossa página NÃO tem a barra de
+   logos e esconde os filtros no TV — então essa reserva sobra e deixa um vazio
+   grande embaixo. Aqui reduzimos a reserva pra os gráficos ocuparem a tela.
+   Escopo por .nestle-legado-tv (mais específico, vence a regra base). */
+body.tv-mode-active .nestle-legado-tv .tv-page-grade .dashboard-tv-grafico-card .dash-graph {
+    height: calc((100vh - 200px) / var(--tv-grade-rows, 2) - 46px) !important;
+    min-height: 150px !important;
+}
+
+/* Um pouco menos de respiro entre os KPIs e a 1ª tela, pra ganhar altura. */
+body.tv-mode-active .nestle-legado-tv .dashboard-tv-kpis {
+    margin-bottom: 0.75rem !important;
+}

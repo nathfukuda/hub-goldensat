@@ -9,7 +9,7 @@ não duplica dados — combina com task_acks_late no celery_app.
 import logging
 
 from celery_app import celery
-from data import ingest_api, ingest_waker
+from data import ingest_api, ingest_gscontroller, ingest_intnestle, ingest_waker
 
 logger = logging.getLogger(__name__)
 
@@ -19,10 +19,13 @@ def ingerir_todas_task() -> None:
     """Disparada pelo Beat no intervalo configurado. Ingere as fontes de cada
     família (cada uma isola as próprias falhas):
       - ingest_api  → JSL e demais StandardApiAction (dia-a-dia, dedup guid);
-      - ingest_waker→ Waker PostgREST (snapshot por empresa)."""
+      - ingest_waker→ Waker PostgREST (snapshot por empresa);
+      - ingest_gscontroller → GS Controller REST (espelho por recurso)."""
     logger.info("Celery: iniciando ciclo de ingestão")
     ingest_api.ingerir_todas()
     ingest_waker.ingerir_todas_waker()
+    ingest_gscontroller.ingerir_todas_gsc()
+    ingest_intnestle.ingerir_todas_int()
     logger.info("Celery: ciclo de ingestão concluído")
 
 
