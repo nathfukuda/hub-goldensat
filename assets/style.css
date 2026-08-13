@@ -1953,17 +1953,35 @@ body.tv-mode-active .dashboard-tv-mode .kpi-icone-circulo {
     /* Painel de stats com fundo tênue — mesma linguagem do chip suave do KPI,
        no lugar das linhas duras em cima/embaixo. Agrupa os números num bloco. */
     background-color: color-mix(in srgb, var(--color-text) 4%, transparent);
+    /* Todas as colunas com a MESMA altura, pra o valor de cada uma poder ser
+       ancorado no rodapé e alinhar entre si mesmo com rótulos de tamanhos
+       diferentes (senão um rótulo de 3 linhas desce o valor e fica torto). */
+    align-items: stretch;
 }
 
 .dashboard-card-kpi {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
 }
 
 .dashboard-card-kpi-label {
-    font-size: var(--font-size-xs);
+    /* Menor + quase sem tracking: palavras longas (Equipamentos, Rastreadores,
+       Transportadores) cabem na coluna estreita de 4 KPIs sem partir no meio. */
+    font-size: 0.68rem;
     color: var(--color-text-muted);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.15px;
+    line-height: 1.25;
+    /* Com a fonte menor as palavras longas cabem na coluna (não quebram);
+       break-word só age se, em tela muito estreita, uma não couber — aí ela
+       quebra em vez de vazar pra fora do card. */
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: none;
+    /* Reserva ~2 linhas: rótulos curtos ocupam o mesmo espaço dos de 2 linhas. */
+    min-height: 2.5em;
 }
 
 .dashboard-card-kpi-valor {
@@ -1974,6 +1992,9 @@ body.tv-mode-active .dashboard-tv-mode .kpi-icone-circulo {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
+    /* Ancora o valor no rodapé da coluna → todos os valores alinhados. */
+    margin-top: auto;
+    padding-top: var(--space-1, 4px);
 }
 
 .dashboard-card-botao {

@@ -31,12 +31,15 @@ logger = logging.getLogger(__name__)
 # domínio real via GS_BASE_URL no .env. Sem barra final (montamos os paths).
 _BASE_PADRAO = "http://10.0.3.211:8000"
 
-# Endpoint por tipo de usuário. Note que o admin foge do padrão dos outros
-# dois (/api/dashboard/admin/ vs /api/<tipo>/dashboard/) — fiel à doc.
+# Endpoint por tipo de usuário. O admin foge do padrão (/api/dashboard/admin/);
+# os demais são /api/<tipo>/dashboard/ (ver doc dashboards-externos.md).
+# 'financeiro' não tem endpoint ainda (visão definida em reunião) — fica de fora.
 _ENDPOINTS = {
     "admin": "/api/dashboard/admin/",
     "comercial": "/api/comercial/dashboard/",
     "cliente": "/api/cliente/dashboard/",
+    "coordenador": "/api/coordenador/dashboard/",
+    "gerente": "/api/gerente/dashboard/",
 }
 
 TIPOS_VALIDOS = tuple(_ENDPOINTS)
@@ -95,6 +98,7 @@ def buscar_dashboard(
     inicio: str | None = None,
     fim: str | None = None,
     timeout: int | None = None,
+    cliente_id: "str | int | None" = None,
 ) -> dict:
     """Busca o dashboard do `tipo` com o `token` do usuário. Devolve o JSON
     como dict. Levanta GSAcionamentoError com mensagem pronta em qualquer
@@ -115,6 +119,10 @@ def buscar_dashboard(
         params["inicio"] = inicio
     if fim:
         params["fim"] = fim
+    # Admin vendo a visão de um cliente específico: a API exige ?cliente_id=X
+    # (o próprio cliente é resolvido pelo token dele, sem isso).
+    if tipo == "cliente" and cliente_id:
+        params["cliente_id"] = cliente_id
 
     try:
         resp = requests.get(

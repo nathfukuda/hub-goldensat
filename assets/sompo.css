@@ -1,0 +1,58 @@
+/* Modo TV (aba Visualização em tela cheia) da operação Sompo Seguros.
+   Escopo por classes próprias (.sompo-tv), mesmo padrão da Nestlé/Carrefour. */
+
+/* No telão, esconde a toolbar (Atualizar/Exportar), o selo e a barra de filtros
+   — o filtro escolhido nas abas continua valendo. */
+body.tv-mode-active .dashboard-filtros-global,
+body.tv-mode-active .sompo-toolbar,
+body.tv-mode-active .sompo-atualizacao {
+    display: none !important;
+}
+
+/* No telão só a aba Visualização aparece. As demais abas (Acionamentos, Iscas,
+   Dados) ficam no DOM como painéis inativos; com o body em overflow:hidden +
+   100vh, se o painel da Iscas não sumir explicitamente ele VAZA logo abaixo do
+   telão. Forçamos o display:none nesses painéis em modo telão. */
+body.tv-mode-active #sompo-tab-acionamentos,
+body.tv-mode-active #sompo-tab-iscas,
+body.tv-mode-active #sompo-tab-dados {
+    display: none !important;
+}
+
+/* Reserva de altura dos gráficos no telão (grade de 2 por linha). */
+body.tv-mode-active .sompo-tv .tv-page-grade .dashboard-tv-grafico-card .dash-graph {
+    height: calc((100vh - 250px) / var(--tv-grade-rows, 2) - 46px) !important;
+    min-height: 140px !important;
+}
+
+/* Tela do MAPA (única, sem grade): ocupa quase a tela toda — a regra global
+   divide a altura por 2 (pensada em 2 gráficos) e achatava o mapa numa faixa. */
+body.tv-mode-active .sompo-tv .tv-page:not(.tv-page-grade) .dashboard-tv-grafico-card .dash-graph {
+    height: calc(100vh - 250px) !important;
+    min-height: 440px !important;
+}
+
+body.tv-mode-active .sompo-tv .dashboard-tv-kpis {
+    margin-bottom: 0.75rem !important;
+}
+
+/* Título da tela do telão — qual recurso está sendo exibido. */
+.sompo-tv .tv-page-titulo {
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    color: #A00010;
+    font-size: 1.05rem;
+    padding-bottom: 0.35rem;
+    margin-bottom: 0.6rem;
+    border-bottom: 2px solid #A00010;
+}
+.sompo-tv .tv-page-titulo-num {
+    color: #6C757D;
+    font-weight: 600;
+    margin-left: 0.4rem;
+    font-size: 0.85em;
+}
+body.tv-mode-active .sompo-tv .tv-page-titulo {
+    font-size: 1.6rem;
+}

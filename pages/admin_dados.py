@@ -24,7 +24,12 @@ logger = logging.getLogger(__name__)
 dash.register_page(__name__, path="/admin/dados", name="Fontes de Dados")
 
 
-EXTENSOES_OK = (".csv", ".xlsx", ".xls")
+EXTENSOES_OK = (".csv", ".xlsx", ".xls", ".xlsm")
+
+# Operações que aceitam MÚLTIPLAS planilhas: o upload acumula em
+# data/raw/<id>/<nome-do-arquivo> (mantém o nome, não sobrescreve). A página da
+# operação lê a pasta inteira. As demais seguem salvando 1 arquivo <id>.<ext>.
+_MULTI_ARQUIVO = {"sompo-seguros"}
 
 
 def _dropdown_operacoes():
@@ -92,17 +97,19 @@ def _secao_upload():
                         html.I(className="bi bi-cloud-upload-fill admin-upload-icon"),
                         html.Div("Clique ou arraste arquivo aqui", className="mt-2"),
                         html.Div(
-                            f".csv, .xlsx, .xls (máx. "
+                            f".csv, .xlsx, .xlsm, .xls (máx. "
                             f"{upload_validation.LIMITE_BYTES // (1024*1024)} MB)",
                             className="text-muted small mt-1",
                         ),
                     ]
                 ),
                 multiple=False,
-                accept=",".join(EXTENSOES_OK),
-                # Corta no browser antes de subir — economia de banda e UX
-                # imediata. Servidor revalida em upload_validation.validar().
-                max_size=upload_validation.LIMITE_BYTES,
+                # accept omitido de propósito: com um `accept` restrito, o
+                # navegador BARRA (cinza/ignora ao arrastar) formatos de fora da
+                # lista SEM avisar → "não aparece nada". Deixando aberto, o
+                # arquivo chega ao servidor e a validação dá a mensagem certa.
+                # max_size também removido (descarte silencioso do browser); o
+                # servidor valida tamanho em upload_validation.validar() com msg.
                 className="admin-upload",
             ),
             html.Div(id="admin-upload-feedback", className="mt-3"),
@@ -809,11 +816,13 @@ def _render_lista_dbs(configs=None):
                                 ),
                                 html.Div(_resumo_conexao(c), className="mb-1"),
                                 html.Div(
-                                    f"Criado em {c['criado_em']}"
-                                    + (
-                                        f" · query definida ({len(c['query'])} chars)"
-                                        if c.get("query")
-                                        else ""
+                                    " · ".join(
+                                        p for p in [
+                                            (f"Criado em {c['criado_em']}"
+                                             if c.get("criado_em") else ""),
+                                            (f"query definida ({len(c['query'])} chars)"
+                                             if c.get("query") else ""),
+                                        ] if p
                                     ),
                                     className="text-muted small",
                                 ),
@@ -879,7 +888,7 @@ def _render_lista_apis(configs=None):
     def _meta(c):
         tabela = c.get("tabela_destino") or f"api_{c['nome']}"
         partes = [
-            f"Criado em {c['criado_em']}",
+            f"Criado em {c.get('criado_em', '—')}",
             f" · chave: {c.get('chave_unica', 'guid')}",
             f" · tabela: {tabela}",
             f" · backfill: {c.get('dias_backfill', 30)}d",
@@ -1176,13 +1185,22 @@ def _upload(contents, filename, dashboard_id, token):
     # cliente forjado poderia mandar "../foo". resolve()+relative_to()
     # garante que o destino final fica dentro de DATA_DIR.
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    destino = (DATA_DIR / f"{dashboard_id}{ext}").resolve()
+    if dashboard_id in _MULTI_ARQUIVO:
+        # Acumula: data/raw/<id>/<nome-original>. Reusar o mesmo nome sobrescreve
+        # só aquele arquivo; nomes diferentes somam. Só o basename (anti-traversal).
+        pasta = (DATA_DIR / dashboard_id).resolve()
+        pasta.mkdir(parents=True, exist_ok=True)
+        destino = (pasta / Path(filename).name).resolve()
+        base_permitida = pasta
+    else:
+        destino = (DATA_DIR / f"{dashboard_id}{ext}").resolve()
+        base_permitida = DATA_DIR.resolve()
     try:
-        destino.relative_to(DATA_DIR.resolve())
+        destino.relative_to(base_permitida)
     except ValueError:
         return (
             dbc.Alert(
-                f"ID de operação inválido: {dashboard_id!r}",
+                f"Nome de arquivo/operação inválido: {filename!r}",
                 color="danger",
                 dismissable=True,
             ),

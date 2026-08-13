@@ -1,0 +1,64 @@
+/* GS Acionamento — telão (Visualização).
+
+   Duas superfícies usam a mesma grade .dashboard-tv-*:
+     1. FULLSCREEN (body.tv-mode-active) — o botão de tela cheia.
+     2. Aba "Visualização" dentro do Hub (body:not(.tv-mode-active)).
+
+   O problema que isto resolve: a regra GLOBAL do fullscreen reserva
+   `420px + 54px` de cromo (calibrada pra Parada Segura, 8 KPIs + descrição
+   por card). O GS Acionamento tem topo enxuto (1 linha de KPIs, cards só com
+   título) — essa reserva sobra ~400px, jogando os 4 gráficos espremidos no
+   alto e deixando um vão branco embaixo. Aqui, scoped em `.gsa-tv`, usamos
+   uma reserva realista pros gráficos PREENCHEREM a tela, e centralizamos a
+   grade na vertical pra distribuir qualquer folga em cima/embaixo (nunca só
+   embaixo). Especificidade maior que a global (mesma cadeia + `.gsa-tv`) ⇒
+   sobrepõe sem !important-war e sem afetar as demais operações. */
+
+/* ------------------------------------------------------------------ */
+/* FULLSCREEN — o que a Visualização usa de fato                       */
+/* ------------------------------------------------------------------ */
+
+/* Cada gráfico da grade 2×2 ocupa (viewport − cromo) / nº de linhas.
+   Reserva 360px = barra de logos (~70) + linha de KPIs (~100) + títulos
+   dos cards (2×~55) + FOLGA de rodapé (~80). Com 1080px ⇒ ~360px por
+   gráfico: enche bem mais que a regra global (~276) SEM estourar a altura.
+   IMPORTANTE: nada de centralizar na vertical aqui — centralizar empurrava o
+   conteúdo pra cima e cortava o topo (título/KPIs). Alinhado ao topo, o pior
+   caso é uma folga embaixo, nunca cortar informação em cima. */
+body.tv-mode-active .gsa-tv .tv-page-grade .dashboard-tv-grafico-card .dash-graph {
+    height: calc((100vh - 360px) / var(--tv-grade-rows, 2)) !important;
+    min-height: 240px !important;
+}
+
+/* Respiro entre as duas linhas de cards (o g-2 do Bootstrap é apertado). */
+body.tv-mode-active .gsa-tv .dashboard-tv-row {
+    row-gap: 16px;
+}
+
+/* O card estica junto e não deixa faixa branca no rodapé dele. */
+body.tv-mode-active .gsa-tv .dashboard-tv-grafico-card {
+    height: 100%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Aba "Visualização" dentro do Hub (fora do fullscreen)              */
+/* ------------------------------------------------------------------ */
+
+/* Mesma ideia, mas o cromo acima (navbar + header + KPIs + filtros +
+   abas) é maior — reserva 210px e sem teto de altura pra encher. */
+body:not(.tv-mode-active) .gsa-tv .dashboard-tv-grafico-card .dash-graph {
+    height: calc((100vh - 210px) / var(--tv-grade-rows, 2)) !important;
+    min-height: 300px !important;
+}
+
+body:not(.tv-mode-active) .gsa-tv .dashboard-tv-grafico-card {
+    height: 100%;
+}
+body:not(.tv-mode-active) .gsa-tv .tv-page-grade .dashboard-tv-row {
+    align-items: stretch;
+    row-gap: 16px;
+}
+body:not(.tv-mode-active) .gsa-tv .dashboard-tv-pages,
+body:not(.tv-mode-active) .gsa-tv .tv-page-grade {
+    height: auto;
+}

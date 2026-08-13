@@ -19,7 +19,7 @@ import io
 
 import pandas as pd
 
-LIMITE_BYTES = 25 * 1024 * 1024  # 25 MB
+LIMITE_BYTES = 150 * 1024 * 1024  # 150 MB (planilhas grandes, ex.: Sompo ~95 MB)
 
 # Assinaturas: xlsx é zip (PK\x03\x04), xls antigo é OLE2 Compound File.
 # CSV é texto puro, sem magic confiável — depende do parse smoke.
@@ -41,10 +41,10 @@ def _checar_tamanho(dados: bytes) -> None:
 
 
 def _checar_magic(dados: bytes, ext: str) -> None:
-    if ext == ".xlsx":
+    if ext in (".xlsx", ".xlsm"):   # .xlsm é xlsx com macros — mesmo zip
         if not dados.startswith(_MAGIC_ZIP):
             raise ValidationError(
-                "Conteúdo não parece um .xlsx (assinatura inválida)."
+                f"Conteúdo não parece um {ext} (assinatura inválida)."
             )
     elif ext == ".xls":
         if not dados.startswith(_MAGIC_OLE):
@@ -73,7 +73,7 @@ def _checar_parse(dados: bytes, ext: str) -> None:
     """Lê só nrows=5 — confirma que pandas abre, sem materializar o
     dataset inteiro só pra validar."""
     buf = io.BytesIO(dados)
-    if ext in (".xlsx", ".xls"):
+    if ext in (".xlsx", ".xls", ".xlsm"):
         try:
             pd.read_excel(buf, nrows=5)
         except Exception as e:  # noqa: BLE001 — qualquer erro vira ValidationError amigável

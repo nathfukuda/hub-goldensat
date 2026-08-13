@@ -1,0 +1,102 @@
+/* Modo TV (aba Visualização em tela cheia) da operação Nestlé — GS Controller.
+   Escopo por classes próprias (.nestle-tv / .tv-page-titulo), mesmo padrão do
+   Carrefour (assets/carrefour.css). */
+
+/* No telão, esconde a toolbar (Atualizar/Exportar) e a barra de filtros — o
+   filtro selecionado nas abas continua valendo. */
+body.tv-mode-active .dashboard-filtros-global,
+body.tv-mode-active .nestle-toolbar,
+body.tv-mode-active .nestle-alertas,
+body.tv-mode-active .nestle-alertas-ok {
+    display: none !important;
+}
+
+/* Painel de Alertas (Danger/Alerts) — bloco de atenção no topo da operação. */
+.nestle-alertas {
+    border-left: 4px solid #DC2626;
+}
+.nestle-alertas-header {
+    display: flex;
+    align-items: center;
+    font-size: 1.05rem;
+    color: #B91C1C;
+    margin-bottom: 0.5rem;
+}
+.nestle-alertas-item {
+    padding: 0.3rem 0;
+    border-top: 1px solid var(--color-border, #E9ECEF);
+}
+.nestle-alertas-item:first-of-type {
+    border-top: none;
+}
+.nestle-alertas-titulo {
+    display: flex;
+    align-items: center;
+    padding: 0.15rem 0;
+    font-size: 1rem;
+}
+.nestle-alertas-summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    padding: 0.15rem 0;
+}
+.nestle-alertas-summary::-webkit-details-marker { display: none; }
+.nestle-alertas-chevron {
+    margin-left: auto;
+    transition: transform 0.15s ease;
+    color: var(--color-text-muted, #6C757D);
+}
+.nestle-alertas-item[open] .nestle-alertas-chevron { transform: rotate(180deg); }
+.nestle-alertas-corpo {
+    padding: 0.4rem 0 0.3rem 1.7rem;
+    overflow-x: auto;
+}
+.nestle-alertas-tabela { font-size: 0.85rem; }
+.nestle-alertas-ok {
+    color: #16A34A;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+}
+
+/* Reserva de altura dos gráficos no telão (o mesmo cálculo do Carrefour). */
+body.tv-mode-active .nestle-tv .tv-page-grade .dashboard-tv-grafico-card .dash-graph {
+    height: calc((100vh - 250px) / var(--tv-grade-rows, 2) - 46px) !important;
+    min-height: 140px !important;
+}
+
+/* Tela do MAPA (única, sem grade): ocupa quase a tela toda. A regra global
+   (.dashboard-tv-grafico-card .dash-graph) divide a altura por 2 — pensada em
+   2 gráficos por tela — e achatava o mapa numa faixa. Aqui, por ser tela só
+   dele, damos a altura cheia (viewport menos o cromo: logos + KPIs + título). */
+body.tv-mode-active .nestle-tv .tv-page:not(.tv-page-grade) .dashboard-tv-grafico-card .dash-graph {
+    height: calc(100vh - 250px) !important;
+    min-height: 440px !important;
+}
+
+body.tv-mode-active .nestle-tv .dashboard-tv-kpis {
+    margin-bottom: 0.75rem !important;
+}
+
+/* Título da tela do telão — qual recurso está sendo exibido. */
+.nestle-tv .tv-page-titulo {
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    color: #706050;
+    font-size: 1.05rem;
+    padding-bottom: 0.35rem;
+    margin-bottom: 0.6rem;
+    border-bottom: 2px solid #706050;
+}
+.nestle-tv .tv-page-titulo-num {
+    color: #6C757D;
+    font-weight: 600;
+    margin-left: 0.4rem;
+    font-size: 0.85em;
+}
+body.tv-mode-active .nestle-tv .tv-page-titulo {
+    font-size: 1.6rem;
+}

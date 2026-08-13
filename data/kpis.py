@@ -97,10 +97,74 @@ def _kpis_carrefour(df: pd.DataFrame) -> list[KPI]:
     ]
 
 
+def _kpis_nestle(_df: pd.DataFrame) -> list[KPI]:
+    """Principais indicadores do card da Nestlé — GS Controller (dado da v2).
+    Lê as tabelas gsc_* direto (o `_df` recebido é o gsc_grid do db_config, mas
+    aqui queremos o retrato dos 3 recursos). Só plataforma NOVA (ver pages/nestle.py)."""
+    import sqlite3
+    from pathlib import Path
+    from data import nestle_clean
+
+    dbp = Path(__file__).resolve().parent / "raw" / "api_data.db"
+
+    def _tab(t: str) -> pd.DataFrame:
+        try:
+            with sqlite3.connect(dbp) as con:
+                df = pd.read_sql_query(f'SELECT * FROM "{t}"', con)
+            return nestle_clean.limpar(df)
+        except Exception:
+            return pd.DataFrame()
+
+    eq, vg = _tab("gsc_equipamentos"), _tab("gsc_viagens")
+
+    def cnt(df: pd.DataFrame, col: str, val: str) -> int:
+        return int((df[col] == val).sum()) if col in df.columns else 0
+
+    cor = "#0B5FA5"
+    return [
+        KPI(label="Equipamentos", valor=_formatar_num(len(eq)), icone="bi-cpu", cor=cor),
+        KPI(label="Em estoque na Golden Sat",
+            valor=_formatar_num(cnt(eq, "status_estoque_display", "Equipamento na Base")),
+            icone="bi-box-seam", cor="#16A34A"),
+        KPI(label="Em viagem",
+            valor=_formatar_num(cnt(eq, "status_estoque_display", "Em Viagem")),
+            icone="bi-truck", cor="#D97706"),
+        KPI(label="Viagens", valor=_formatar_num(len(vg)), icone="bi-truck-front", cor=cor),
+    ]
+
+
+def _kpis_sompo() -> "list[KPI] | None":
+    """KPIs do card da Sompo Seguros (acionamentos). A fonte é uma planilha Excel
+    (sem db_config), então não passa pelo `carregar_dados` — reusa o `_carregar`
+    da própria página (import tardio pra evitar ciclo; o módulo já está carregado
+    pelo Dash)."""
+    try:
+        from pages import sompo_seguros as sp
+        df = sp._carregar()
+    except Exception:
+        return None
+    if df is None or df.empty:
+        return None
+    cor = "#A00010"
+    cidades = df["cidade_nome"].astype(str).str.strip().replace("", pd.NA).nunique() \
+        if "cidade_nome" in df.columns else 0
+    return [
+        KPI(label="Acionamentos", valor=_formatar_num(len(df)),
+            icone="bi-broadcast-pin", cor=cor),
+        KPI(label="Clientes", valor=_formatar_num(df["cliente"].nunique()),
+            icone="bi-people", cor=cor),
+        KPI(label="Estados", valor=_formatar_num(df["uf"].dropna().nunique()),
+            icone="bi-geo-alt", cor=cor),
+        KPI(label="Cidades", valor=_formatar_num(cidades),
+            icone="bi-buildings", cor=cor),
+    ]
+
+
 KPI_BUILDERS: dict[str, Callable[[pd.DataFrame], list[KPI]]] = {
     "tags": _kpis_tags,
     "nestle-legado": _kpis_nestle_legado,
     "carrefour": _kpis_carrefour,
+    "nestle": _kpis_nestle,
 }
 
 
@@ -110,6 +174,10 @@ def compute_kpis(dashboard_id: str) -> list[KPI] | None:
     if dashboard_id == "gs-acionamento":
         from data import gs_acionamento as gs
         return gs.kpis_card_admin()
+
+    # Sompo Seguros: planilha Excel, sem db_config → caso especial (lê direto).
+    if dashboard_id == "sompo-seguros":
+        return _kpis_sompo()
 
     builder = KPI_BUILDERS.get(dashboard_id)
     if builder:

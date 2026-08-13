@@ -1,9 +1,22 @@
+import re
+
 from dash import html
 import dash_bootstrap_components as dbc
 
 from data import saude
 from data.page_data import eh_ao_vivo
 from data.schema import Dashboard, DashboardStatus
+
+
+# No card da Home (visão rápida), valores muito largos estouram a coluna. Data +
+# hora ("26/05/2026 16:30") vira só a data — a hora fica na página da operação.
+_DATA_HORA = re.compile(r"^(\d{2}/\d{2}/\d{4})\s+\d{1,2}:\d{2}(:\d{2})?$")
+
+
+def _valor_card(valor) -> str:
+    s = str(valor)
+    m = _DATA_HORA.match(s.strip())
+    return m.group(1) if m else s
 
 
 STATUS_META: dict[DashboardStatus, tuple[str, str, str]] = {
@@ -104,7 +117,7 @@ def DashboardCard(d: Dashboard):
             html.Div(
                 [
                     html.Div(kpi.label, className="dashboard-card-kpi-label"),
-                    html.Div(kpi.valor, className="dashboard-card-kpi-valor"),
+                    html.Div(_valor_card(kpi.valor), className="dashboard-card-kpi-valor"),
                 ],
                 className="dashboard-card-kpi",
             )

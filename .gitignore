@@ -28,3 +28,6 @@ venv/
 # SO / editor
 .DS_Store
 Thumbs.db
+
+# Planilha Sompo pesada (96 MB: aba POSICOES com 627k linhas cruas, nao usada) — nao versionar
+data/raw/sompo-seguros/ANÁLISE DE POSIÇÕES - MAM SOMPO PORTO REAL.xlsx

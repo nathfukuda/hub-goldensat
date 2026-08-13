@@ -147,9 +147,12 @@ def _kpis_globais() -> list[KPI]:
         ),
         KPI(
             label="Datasets com Dados",
+            # Denominador = operações com FONTE LOCAL (exclui as ao vivo, que não
+            # têm dataset pra carregar). Senão o GS Acionamento fazia parecer que
+            # "faltava 1" (14/15) sem nada estar errado.
             valor=(
-                f"{datasets}/{operacoes_ativas}"
-                if operacoes_ativas else "—"
+                f"{datasets}/{len(ativos_ids)}"
+                if ativos_ids else "—"
             ),
             icone="bi-database-fill-check",
         ),
