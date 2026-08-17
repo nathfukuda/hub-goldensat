@@ -90,18 +90,47 @@ def cliente_autenticado(operacao_id: str | None) -> bool:
     return session.get("operacao_autenticada") == operacao_id
 
 
+def _producao() -> bool:
+    """True em produção — detectado por HTTPS_ENABLED=1 (setado pelo Caddy no
+    deploy). Serve pra DESLIGAR os backdoors de dev quando o app está exposto."""
+    return os.environ.get("HTTPS_ENABLED", "").strip().lower() in ("1", "true", "yes")
+
+
 def is_admin() -> bool:
     """True se a sessão atual é de admin.
 
-    Ordem: sessão (login via /login) > backdoor de dev (arquivo .admin) >
-    override por env (IS_ADMIN=1, útil em ambientes onde criar o arquivo
-    é complicado, ex.: Render).
+    Ordem: sessão (login via /login) > backdoors de DEV (arquivo .admin ou
+    IS_ADMIN=1). Os backdoors ficam INERTES em produção (HTTPS_ENABLED=1) — assim
+    um `.admin` esquecido num bind-mount ou um IS_ADMIN setado por engano na EC2
+    NÃO liberam admin para a internet. Em produção só a sessão real vale.
     """
     if has_request_context() and session.get("role") == "admin":
         return True
+    if _producao():
+        return False
     if ADMIN_FLAG_FILE.is_file():
         return True
     return os.environ.get("IS_ADMIN", "").strip().lower() in ("1", "true", "yes")
+
+
+def exige_admin(func):
+    """Decorator de SEGURANÇA para callbacks Dash que MUTAM estado de admin.
+
+    O gate `is_admin()` do `layout()` NÃO protege callbacks: a mutação roda por
+    POST em /_dash-update-component sem passar pelo layout. Sem este guarda, um
+    visitante anônimo poderia disparar o callback direto (apagar dados, resetar
+    token/senha de cliente, cadastrar conexão de banco arbitrária). Aborta com
+    PreventUpdate (não muta nada) quando a sessão não é admin."""
+    import functools
+    from dash.exceptions import PreventUpdate
+
+    @functools.wraps(func)
+    def _wrapper(*args, **kwargs):
+        if not is_admin():
+            raise PreventUpdate
+        return func(*args, **kwargs)
+
+    return _wrapper
 
 
 def is_funcionario() -> bool:

@@ -47,7 +47,7 @@ from data.metricas import (
     sugerir_config,
 )
 from data.source import FileDataSource
-from auth import is_admin
+from auth import is_admin, exige_admin
 
 
 dash.register_page(__name__, path="/admin/operacoes", name="Operações")
@@ -787,6 +787,7 @@ def _abrir_modal_edicao(n_clicks_list):
     Input("op-edit-logo-upload", "contents"),
     prevent_initial_call=True,
 )
+@exige_admin
 def _processar_logo_edicao(contents):
     if not contents:
         return None, no_update, None
@@ -902,6 +903,7 @@ for _g in _G_IDS:
     *_SALVAR_STATES,
     prevent_initial_call=True,
 )
+@exige_admin
 def _salvar_edicao(_salvar, _cancelar, op_id, titulo, descricao, url_externo,
                    status, cor, logo_data, aba, tv_por_pagina, tv_rotacao,
                    *slot_vals):
@@ -975,6 +977,7 @@ def _salvar_edicao(_salvar, _cancelar, op_id, titulo, descricao, url_externo,
     Input({"type": "op-excluir", "id": ALL}, "n_clicks"),
     prevent_initial_call=True,
 )
+@exige_admin
 def _excluir_operacao(n_clicks_list):
     if not any(n for n in n_clicks_list if n):
         return no_update
@@ -1121,6 +1124,7 @@ def _preparar_acesso(op_id):
     State("op-edit-id", "data"),
     prevent_initial_call=True,
 )
+@exige_admin
 def _definir_senha(_n, senha, senha2, op_id):
     op = _op_por_id(op_id)
     if op is None:
@@ -1174,6 +1178,7 @@ def _definir_senha(_n, senha, senha2, op_id):
     State("op-edit-id", "data"),
     prevent_initial_call=True,
 )
+@exige_admin
 def _toggle_acesso(value, op_id):
     op = _op_por_id(op_id)
     if op is None:
@@ -1198,6 +1203,7 @@ def _toggle_acesso(value, op_id):
     State("op-edit-id", "data"),
     prevent_initial_call=True,
 )
+@exige_admin
 def _novo_token(submit_n_clicks, op_id):
     if not submit_n_clicks:
         return no_update, no_update

@@ -90,6 +90,9 @@ def _canon_cliente(s: str) -> str:
 # valendo (compatibilidade). Colunas-chave que identificam uma aba de acionamentos.
 PASTA = XLSX.parent / DASHBOARD_ID          # data/raw/sompo-seguros/
 _COLS_CHAVE = {"DATA", "CLIENTE", "LAT", "LONG", "CIDADE"}
+# Não abrir planilhas acima disso só pra espiar abas (a de posições tem ~96MB e
+# abrir a workbook custa ~3s + RAM). Dados leves vivem em arquivos pequenos.
+_MAX_PEEK_BYTES = 25 * 1024 * 1024   # 25 MB
 
 
 def _arquivos_sompo() -> list:
@@ -116,6 +119,11 @@ def _abas_acionamento(path):
             d = pd.read_csv(path)
             if _COLS_CHAVE.issubset({str(c).strip().upper() for c in d.columns}):
                 saida.append(d)
+            return saida
+        # Nem abrir a planilha de posições de ~96MB só pra espiar cabeçalho:
+        # abrir a workbook (openpyxl) já custa ~3s + RAM. Acionamento vive em
+        # planilhas pequenas; a de 96MB não tem aba de acionamento mesmo.
+        if path.stat().st_size > _MAX_PEEK_BYTES:
             return saida
         with pd.ExcelFile(path) as xl:          # `with` evita o WinError 32
             for sh in xl.sheet_names:
@@ -209,11 +217,17 @@ def _bateria_pct(s):
 
 
 def _arquivo_com_aba(nome_aba: str):
-    """1º arquivo da pasta que contém a aba `nome_aba` (case-insensitive)."""
+    """1º arquivo (do MENOR pro maior) que contém a aba `nome_aba`. PULA
+    arquivos gigantes (>25MB): abrir a planilha de posições de ~96MB só pra
+    achar a aba GRID custava ~3s + pico de RAM no caminho de request. A GRID
+    enxuta vive num .xlsx pequeno ('GRID SOMPO.xlsx'), aberto primeiro."""
     if not PASTA.is_dir():
         return None
-    for p in sorted(PASTA.glob("*.xls*")):
+    candidatos = sorted(PASTA.glob("*.xls*"), key=lambda x: x.stat().st_size)
+    for p in candidatos:
         try:
+            if p.stat().st_size > _MAX_PEEK_BYTES:
+                continue
             with pd.ExcelFile(p) as xl:
                 if any(str(s).strip().lower() == nome_aba.lower() for s in xl.sheet_names):
                     return p

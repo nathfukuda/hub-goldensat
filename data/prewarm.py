@@ -60,6 +60,16 @@ def _aquecer() -> None:
             # Fonte indisponível/ainda não configurada não é fatal: o cache
             # só fica frio pra essa operação (ela paga o custo no 1º acesso).
             logger.warning("Pré-aquecimento falhou para %s (segue)", op_id, exc_info=True)
+    # Aquece os caches do MÓDULO Sompo (a varredura genérica acima lê só o
+    # legado via reader; os caches próprios de acionamentos/iscas ficam frios,
+    # e o 1º visitante pagaria a leitura das planilhas). Best-effort.
+    try:
+        from pages import sompo_seguros as _sp
+        _sp._carregar()
+        _sp._carregar_iscas()
+        logger.info("Pré-aquecido cache do módulo Sompo (acionamentos + iscas)")
+    except Exception:
+        logger.warning("Pré-aquecimento do módulo Sompo falhou (segue)", exc_info=True)
     logger.info("Pré-aquecimento concluído")
 
 

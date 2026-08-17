@@ -116,10 +116,19 @@ server = app.server  # obrigatório para o Render
 # quebrar em dev — sessões não sobrevivem a restart nesse caso.
 _secret = os.environ.get("SECRET_KEY")
 if not _secret:
-    logger.warning(
-        "SECRET_KEY não definida — usando chave efêmera. "
-        "Defina SECRET_KEY no .env (local) e no Render (produção)."
-    )
+    _em_producao = os.environ.get("HTTPS_ENABLED", "").strip().lower() in ("1", "true", "yes")
+    if _em_producao:
+        # Em produção, chave efêmera = TODOS os clientes deslogados a cada
+        # restart/deploy (a sessão de 8h quebra). É erro de config — grita.
+        logger.error(
+            "SECRET_KEY AUSENTE em produção (HTTPS_ENABLED=1)! As sessões vão "
+            "quebrar a cada restart/deploy. Defina SECRET_KEY no .env da EC2."
+        )
+    else:
+        logger.warning(
+            "SECRET_KEY não definida — usando chave efêmera (ok em dev). "
+            "Defina SECRET_KEY no .env."
+        )
     _secret = secrets.token_urlsafe(64)
 
 _session_dir = BASE_DIR / ".flask_session"
@@ -275,7 +284,7 @@ app.layout = _layout
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8050))
     host = os.environ.get("HOST", "127.0.0.1")
-    debug = os.environ.get("DASH_DEBUG", "true").lower() == "true"
+    debug = os.environ.get("DASH_DEBUG", "false").lower() == "true"
     logger.info("Iniciando app em http://%s:%d (debug=%s, threaded=True)", host, port, debug)
     # use_reloader=False: o auto-reloader do Werkzeug é a causa nº 1 de o
     # servidor de dev "cair sozinho" no Windows (reinicia/derruba o

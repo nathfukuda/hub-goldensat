@@ -190,9 +190,13 @@ def _selo_atualizacao():
 # ============================================
 
 def _kpi_row(kpis: list[KPI]) -> dbc.Row:
+    # Em telas grandes TODOS os KPIs numa linha só (o CSS `.nestle-kpis` força
+    # flex igualitário) — funciona pra 6 (Viagens/Equipamentos) e 7 (Grid), que
+    # o grid do Bootstrap não faz (só vai até 6/linha). Em telas menores quebra:
+    # 3 no tablet, 2 no celular.
     return dbc.Row(
-        [dbc.Col(KPICard(k), lg=3, md=4, sm=6, className="mb-2") for k in kpis],
-        className="g-3 mb-2",
+        [dbc.Col(KPICard(k), className="mb-2") for k in kpis],
+        className="g-2 mb-2 nestle-kpis row-cols-2 row-cols-md-3",
     )
 
 

@@ -146,14 +146,19 @@ def _kpis_sompo() -> "list[KPI] | None":
     if df is None or df.empty:
         return None
     cor = "#A00010"
+    # Guarda cada coluna: se a planilha perder/renomear uma, um KeyError aqui
+    # subiria pra `dashboards_com_kpis` (que chama isto fora do try/except) e
+    # derrubaria a GRADE DE OPERAÇÕES da Home inteira, pra todos.
+    clientes = df["cliente"].nunique() if "cliente" in df.columns else 0
+    estados = df["uf"].dropna().nunique() if "uf" in df.columns else 0
     cidades = df["cidade_nome"].astype(str).str.strip().replace("", pd.NA).nunique() \
         if "cidade_nome" in df.columns else 0
     return [
         KPI(label="Acionamentos", valor=_formatar_num(len(df)),
             icone="bi-broadcast-pin", cor=cor),
-        KPI(label="Clientes", valor=_formatar_num(df["cliente"].nunique()),
+        KPI(label="Clientes", valor=_formatar_num(clientes),
             icone="bi-people", cor=cor),
-        KPI(label="Estados", valor=_formatar_num(df["uf"].dropna().nunique()),
+        KPI(label="Estados", valor=_formatar_num(estados),
             icone="bi-geo-alt", cor=cor),
         KPI(label="Cidades", valor=_formatar_num(cidades),
             icone="bi-buildings", cor=cor),
@@ -173,11 +178,17 @@ def compute_kpis(dashboard_id: str) -> list[KPI] | None:
     # na API (não há fonte local). Best-effort e cacheado em data.gs_acionamento.
     if dashboard_id == "gs-acionamento":
         from data import gs_acionamento as gs
-        return gs.kpis_card_admin()
+        try:
+            return gs.kpis_card_admin()
+        except Exception:
+            return None
 
     # Sompo Seguros: planilha Excel, sem db_config → caso especial (lê direto).
     if dashboard_id == "sompo-seguros":
-        return _kpis_sompo()
+        try:
+            return _kpis_sompo()
+        except Exception:
+            return None
 
     builder = KPI_BUILDERS.get(dashboard_id)
     if builder:

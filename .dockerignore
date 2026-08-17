@@ -28,6 +28,11 @@ env/
 app_run.log
 *.log
 
+# Dados pesados / de runtime — vêm pelo bind mount ./data no compose, não
+# precisam ser assados na imagem (inflam o contexto de build e a imagem).
+data/raw/*.db
+data/raw/sompo-seguros/ANÁLISE DE POSIÇÕES*.xlsx
+
 # IDE / SO
 .vscode/
 .idea/

@@ -100,3 +100,19 @@ body.tv-mode-active .nestle-tv .dashboard-tv-kpis {
 body.tv-mode-active .nestle-tv .tv-page-titulo {
     font-size: 1.6rem;
 }
+
+/* KPIs do Nestlé numa ÚNICA linha em telas grandes, seja qual for a quantidade
+   (6 nas abas Viagens/Equipamentos, 7 no Grid). O grid do Bootstrap só faz até
+   6 colunas por linha, então em >=992px usamos flex igualitário (cada card
+   divide a largura). Abaixo disso, o row-cols do Bootstrap assume (3 no tablet,
+   2 no celular) e os cards quebram normalmente. */
+@media (min-width: 992px) {
+    .nestle-kpis {
+        flex-wrap: nowrap !important;
+    }
+    .nestle-kpis > [class*="col"] {
+        flex: 1 1 0 !important;
+        width: auto !important;
+        max-width: 100% !important;
+    }
+}

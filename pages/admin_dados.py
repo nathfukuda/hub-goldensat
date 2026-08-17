@@ -17,7 +17,7 @@ from data.mocks import MockDataSource
 from data.readers import DATA_DIR
 from data.source import FileDataSource
 from data import api_config, cache, db_config, ingest_api, ingest_gscontroller, ingest_intnestle, ingest_waker, ingestao_historico, ingestao_saude, saude, upload_validation
-from auth import is_admin
+from auth import is_admin, exige_admin
 
 logger = logging.getLogger(__name__)
 
@@ -351,6 +351,7 @@ def _toggle_historico(_n_clicks, esta_aberto, btn_id):
         (Output({"type": "ingestao-rodar-btn", "nome": MATCH}, "children"), _RODAR_AGORA_BUSY, _RODAR_AGORA_IDLE),
     ],
 )
+@exige_admin
 def _rodar_ingestao_agora(_n_clicks, btn_id):
     nome = btn_id["nome"]
     try:
@@ -1130,6 +1131,7 @@ def layout(**_kwargs):
     State("admin-refresh-token", "data"),
     prevent_initial_call=True,
 )
+@exige_admin
 def _upload(contents, filename, dashboard_id, token):
     if not contents or not filename:
         return no_update, no_update, no_update
@@ -1246,6 +1248,7 @@ def _upload(contents, filename, dashboard_id, token):
     State("admin-refresh-token", "data"),
     prevent_initial_call=True,
 )
+@exige_admin
 def _excluir_arquivo(_n_clicks_list, token):
     triggered = ctx.triggered_id
     if not triggered or not isinstance(triggered, dict):
@@ -1325,6 +1328,7 @@ def _refresh_lista(token):
     State("api-backfill", "value"),
     prevent_initial_call=True,
 )
+@exige_admin
 def _salvar_api(
     _n_clicks, nome, url_externo, dashboard_id, url, headers,
     chave_unica, tabela_destino, dias_backfill,
@@ -1466,6 +1470,7 @@ def _toggle_campos_db(tipo):
     State("db-query", "value"),
     prevent_initial_call=True,
 )
+@exige_admin
 def _salvar_db(_n_clicks, nome, url_externo, dashboard_id, tipo, host, porta, usuario, senha, database, query):
     nome = (nome or "").strip()
     url_externo = (url_externo or "").strip()
@@ -1560,6 +1565,7 @@ def _salvar_db(_n_clicks, nome, url_externo, dashboard_id, tipo, host, porta, us
     Input({"type": "db-excluir", "nome": ALL}, "n_clicks"),
     prevent_initial_call=True,
 )
+@exige_admin
 def _excluir_db(n_clicks_list):
     # Só age se algum botão realmente foi clicado (não no render inicial).
     if not any(n for n in n_clicks_list if n):
@@ -1603,6 +1609,7 @@ def _excluir_db(n_clicks_list):
     Input({"type": "db-editar", "nome": ALL}, "n_clicks"),
     prevent_initial_call=True,
 )
+@exige_admin
 def _editar_db(n_clicks_list):
     if not any(n for n in n_clicks_list if n):
         return (no_update,) * 12

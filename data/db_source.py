@@ -98,7 +98,12 @@ def _ler_sqlite(cfg: db_config.DBConfig) -> pd.DataFrame:
 
     query = (cfg.get("query") or "").strip() or _query_padrao(cfg)
 
-    with sqlite3.connect(p) as conn:
+    # timeout=10 + busy_timeout: espera o lock em vez de estourar "database is
+    # locked" enquanto a ingestão faz replace-all (DROP/RENAME). journal_mode=WAL
+    # (persistente no arquivo) deixa leitura e escrita coexistirem.
+    with sqlite3.connect(p, timeout=10) as conn:
+        conn.execute("PRAGMA busy_timeout=10000")
+        conn.execute("PRAGMA journal_mode=WAL")
         return pd.read_sql_query(query, conn)
 
 

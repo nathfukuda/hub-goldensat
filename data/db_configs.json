@@ -20,7 +20,7 @@
     "host": "tag-platform-db.cfegu84mu8gn.us-east-1.rds.amazonaws.com",
     "porta": "5432",
     "usuario": "tagadmin",
-    "senha": "wny5OYQbqfeMDkM92DsV0v60",
+    "senha": "",
     "database": "tagplatform",
     "query": "SELECT\n    id,\n    device_num   AS \"Número do dispositivo\",\n    nick_name    AS \"Apelido\",\n    custom_label AS \"Rótulo\",\n    mac          AS \"MAC\",\n    created_at   AS \"Criado em\",\n    updated_at   AS \"Atualizado em\"\n  FROM devices_device",
     "criado_em": "2026-05-29T08:25:18"
